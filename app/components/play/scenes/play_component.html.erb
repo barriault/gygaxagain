@@ -14,10 +14,6 @@
       <p class="text-xs uppercase tracking-widest text-slate-500 truncate"><%= campaign.name %></p>
       <h1 class="mt-1 text-2xl font-bold tracking-tight truncate"><%= scene.title %></h1>
     </div>
-    <button disabled title="Scene transitions arrive in Phase 9.3"
-            class="rounded border border-slate-700 px-3 py-1 text-sm text-slate-500 cursor-not-allowed opacity-50">
-      Scenes ▾
-    </button>
     <%= button_to "Reset scene",
                   helpers.campaign_scene_reset_path(scene.campaign, scene),
                   method: :post,
