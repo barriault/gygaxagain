@@ -456,6 +456,10 @@ scenes.each do |attrs|
   end
 end
 
+# Phase 9.3: set the start scene for auto-resume on the play surface.
+first_scene = campaign.scenes.order(:position).first
+campaign.update!(start_scene: first_scene) if first_scene && campaign.start_scene_id.nil?
+
 # Scene Secrets ───────────────────────────────────────────────────────────────
 # DM-only encounter map content, one secret per scene. These replace the
 # # DM Encounter Map section that previously lived in campaign.description.
