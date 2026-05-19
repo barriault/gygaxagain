@@ -6,9 +6,18 @@
       <ul class="mt-8 space-y-3">
         <% campaigns.each do |campaign| %>
           <li>
+            <%# Turbo Drive 8 hover-prefetches links and serves the cached
+                response on click without re-hitting the server. The play link
+                redirects through `/campaigns/:id/play` to a scene page whose
+                GET handler fires the framing narration as a side effect (gated
+                off on prefetch). With prefetch on, the side-effect-skipped
+                response would get served on click — so framing would never
+                fire. Opt this link out of prefetch so the click always hits
+                the controller fresh. %>
             <%= link_to campaign.name,
                         helpers.play_campaign_path(campaign),
-                        class: "block rounded bg-slate-800 px-4 py-3 text-lg hover:bg-slate-700" %>
+                        class: "block rounded bg-slate-800 px-4 py-3 text-lg hover:bg-slate-700",
+                        data: { turbo_prefetch: "false" } %>
           </li>
         <% end %>
       </ul>

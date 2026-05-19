@@ -108,4 +108,108 @@ RSpec.describe "Play::Scenes", type: :request do
       }.not_to have_enqueued_job(NarrationJob)
     end
   end
+
+  describe "framing trigger — Turbo Drive 8 prefetch" do
+    include ActiveJob::TestHelper
+
+    let(:campaign) { create(:campaign, user:) }
+    let(:scene)    { create(:scene, campaign:) }
+
+    before do
+      create(:player_character, campaign:, name: "Aragorn", role: "pc")
+        .tap { campaign.update!(main_character: _1) }
+      sign_in user
+    end
+
+    it "skips the framing side effect on a prefetch request" do
+      # Modern Chrome/Edge: Sec-Purpose: prefetch
+      expect {
+        get play_campaign_scene_path(campaign, scene), headers: { "Sec-Purpose" => "prefetch" }
+      }.not_to have_enqueued_job(NarrationJob)
+      expect(scene.reload.events.count).to eq(0)
+    end
+
+    it "skips on Turbo-issued prefetch (X-Sec-Purpose header)" do
+      expect {
+        get play_campaign_scene_path(campaign, scene), headers: { "X-Sec-Purpose" => "prefetch" }
+      }.not_to have_enqueued_job(NarrationJob)
+    end
+
+    it "fires framing on a follow-up real navigation after a prior prefetch" do
+      # Simulates the real-world sequence: hover (prefetch) then click (real).
+      get play_campaign_scene_path(campaign, scene), headers: { "Sec-Purpose" => "prefetch" }
+      expect(scene.reload.events.count).to eq(0)
+
+      expect {
+        get play_campaign_scene_path(campaign, scene)
+      }.to have_enqueued_job(NarrationJob).with(hash_including(trigger: "framing"))
+    end
+  end
+
+  describe "framing trigger — stale streaming event recovery" do
+    include ActiveJob::TestHelper
+
+    let(:campaign) { create(:campaign, user:) }
+    let(:scene)    { create(:scene, campaign:) }
+
+    before do
+      create(:player_character, campaign:, name: "Aragorn", role: "pc")
+        .tap { campaign.update!(main_character: _1) }
+      sign_in user
+    end
+
+    it "re-fires framing when the only event is a stale streaming framing (>30s old)" do
+      stale = create(:event, scene:, kind: "narration",
+                     payload: { "text" => "", "status" => "streaming", "trigger" => "framing" },
+                     occurred_at: 2.minutes.ago)
+      stale.update_column(:created_at, 2.minutes.ago)
+
+      expect {
+        get play_campaign_scene_path(campaign, scene)
+      }.to have_enqueued_job(NarrationJob).with(hash_including(trigger: "framing"))
+
+      expect { stale.reload }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+
+    it "does NOT re-fire when the only event is a fresh streaming framing (<30s old)" do
+      fresh = create(:event, scene:, kind: "narration",
+                     payload: { "text" => "...", "status" => "streaming", "trigger" => "framing" },
+                     occurred_at: 1.second.ago)
+
+      expect {
+        get play_campaign_scene_path(campaign, scene)
+      }.not_to have_enqueued_job(NarrationJob)
+
+      expect { fresh.reload }.not_to raise_error
+    end
+
+    it "does NOT re-fire when the only event is a completed framing" do
+      complete = create(:event, scene:, kind: "narration",
+                        payload: { "text" => "the scene is set", "status" => "complete", "trigger" => "framing" },
+                        occurred_at: 2.minutes.ago)
+      complete.update_column(:created_at, 2.minutes.ago)
+
+      expect {
+        get play_campaign_scene_path(campaign, scene)
+      }.not_to have_enqueued_job(NarrationJob)
+
+      expect { complete.reload }.not_to raise_error
+    end
+
+    it "does NOT touch a stale streaming framing if the scene also has other events" do
+      stale = create(:event, scene:, kind: "narration",
+                     payload: { "text" => "", "status" => "streaming", "trigger" => "framing" },
+                     occurred_at: 2.minutes.ago)
+      stale.update_column(:created_at, 2.minutes.ago)
+      create(:event, scene:, kind: "narration",
+             payload: { "text" => "later narration", "status" => "complete" },
+             occurred_at: 1.minute.ago)
+
+      expect {
+        get play_campaign_scene_path(campaign, scene)
+      }.not_to have_enqueued_job(NarrationJob)
+
+      expect { stale.reload }.not_to raise_error
+    end
+  end
 end
