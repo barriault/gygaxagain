@@ -7,8 +7,10 @@ module Play
 
       attr_reader :event
 
-      def reason
-        event.payload["reason"].to_s
+      def label
+        to_scene_id = event.payload["to_scene_id"]
+        to_scene = event.scene.campaign.scenes.find_by(id: to_scene_id) if to_scene_id
+        to_scene ? "→ #{to_scene.title}" : "(transition)"
       end
 
       def relative_time

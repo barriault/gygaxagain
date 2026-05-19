@@ -124,6 +124,22 @@ RSpec.describe NarrationJob, type: :job do
       expect(transition.payload["to_scene_id"]).to eq(next_scene.id)
     end
 
+    it "strips the [[scene:<slug>]] marker from the narration event's text" do
+      # Without this, the raw marker syntax leaks into the rendered log.
+      stub_anthropic_streaming(
+        text_chunks: [ "You head toward the next room.\n\n", "[[scene:entrance-hall" ],
+        stop_reason: "stop_sequence",
+        stop_sequence: "]]"
+      )
+      narration = scene.events.create!(kind: "narration", turn_number: 1,
+                                       payload: { "text" => "", "status" => "streaming", "trigger" => "resolution" })
+
+      described_class.perform_now(scene_id: scene.id, narration_event_id: narration.id, trigger: "resolution")
+
+      expect(narration.reload.payload["text"]).not_to include("[[scene:")
+      expect(narration.payload["text"]).to eq("You head toward the next room.")
+    end
+
     it "does not create a transition event when no marker is present" do
       stub_anthropic_streaming(text_chunks: [ "Just narration. " ])
       narration = scene.events.create!(kind: "narration", turn_number: 1,

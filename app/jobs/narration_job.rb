@@ -105,10 +105,28 @@ class NarrationJob < ApplicationJob
     )
     return if target.nil?
     Play::SceneTransitionService.perform(narration_event: event, target_scene: target)
+    strip_marker_from_event_text(event)
   rescue StandardError => e
     # A failure in transition handling must not retry the narration. Log and
     # leave the player on the current scene; admin can intervene if needed.
     Rails.logger.error("[NarrationJob] transition post-process failed: #{e.class}: #{e.message}")
+  end
+
+  # After a successful transition, remove the raw [[scene:<slug>]] marker from
+  # the narration event's persisted text so the player doesn't see the marker
+  # syntax in the rendered log. Strip the matched marker plus any trailing
+  # whitespace, then re-broadcast the replace so the open log updates in place.
+  def strip_marker_from_event_text(event)
+    changed = false
+    event.with_lock do
+      text = event.payload["text"].to_s
+      cleaned = text.gsub(Narrator::TransitionMarkerParser::MARKER_RE, "").rstrip
+      if cleaned != text
+        event.update!(payload: event.payload.merge("text" => cleaned))
+        changed = true
+      end
+    end
+    broadcast_replace(event) if changed
   end
 
   # Anthropic strips the matched stop sequence from the streamed text. Re-append

@@ -3,17 +3,40 @@ require "rails_helper"
 RSpec.describe Play::Events::SceneTransitionComponent, type: :component do
   let(:campaign) { create(:campaign) }
   let(:scene)    { create(:scene, campaign: campaign) }
+  let(:target_scene) { create(:scene, campaign: campaign, title: "Entrance Hall") }
   let(:event) do
     create(:event, :scene_transition,
            scene: scene,
-           payload: { "reason" => "Player chose to leave the tavern." },
+           payload: {
+             "from_scene_id" => scene.id,
+             "to_scene_id"   => target_scene.id,
+             "reason"        => "narrator_marker"
+           },
            occurred_at: 30.seconds.ago)
   end
 
-  it "renders the transition reason" do
+  it "renders an arrow with the destination scene title" do
     render_inline(described_class.new(event: event))
 
-    expect(page).to have_text("Player chose to leave the tavern.")
+    expect(page).to have_text("→ Entrance Hall")
+  end
+
+  it "does not leak the raw machine reason value" do
+    rendered = render_inline(described_class.new(event: event)).to_s
+
+    expect(rendered).not_to include("NARRATOR_MARKER")
+    expect(rendered).not_to include("narrator_marker")
+  end
+
+  it "falls back to a generic label when the destination scene is missing" do
+    orphan = create(:event, :scene_transition,
+                    scene: scene,
+                    payload: { "from_scene_id" => scene.id, "to_scene_id" => nil, "reason" => "narrator_marker" },
+                    occurred_at: 30.seconds.ago)
+
+    render_inline(described_class.new(event: orphan))
+
+    expect(page).to have_text("(transition)")
   end
 
   it "renders a relative timestamp" do
