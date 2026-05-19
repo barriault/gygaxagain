@@ -48,15 +48,40 @@ RSpec.describe "Play::Campaigns", type: :request do
     context "authenticated" do
       before { sign_in user }
 
-      it "renders the scene picker when the campaign has scenes" do
-        campaign = create(:campaign, user: user)
-        create(:scene, campaign: campaign, title: "Tavern")
+      context "with a most-recent scene_transition" do
+        let(:campaign)   { create(:campaign, user:) }
+        let!(:scene_a)   { create(:scene, campaign:, title: "Cemetery") }
+        let!(:scene_b)   { create(:scene, campaign:, title: "Entrance Hall") }
+        let!(:transition) {
+          create(:event, scene: scene_a, kind: "scene_transition",
+                 payload: { "from_scene_id" => scene_a.id, "to_scene_id" => scene_b.id })
+        }
 
-        get "/campaigns/#{campaign.id}/play"
+        it "redirects to the transition's to_scene" do
+          get play_campaign_path(campaign)
+          expect(response).to redirect_to(play_campaign_scene_path(campaign, scene_b))
+        end
+      end
 
-        expect(response).to have_http_status(:ok)
-        expect(response.body).to include("Choose a scene")
-        expect(response.body).to include("Tavern")
+      context "with no transitions but a start_scene set" do
+        let(:campaign) { create(:campaign, user:) }
+        let!(:start)   { create(:scene, campaign:, title: "Cemetery") }
+        before { campaign.update!(start_scene: start) }
+
+        it "redirects to the start scene" do
+          get play_campaign_path(campaign)
+          expect(response).to redirect_to(play_campaign_scene_path(campaign, start))
+        end
+      end
+
+      context "with no transitions and no start_scene" do
+        let(:campaign) { create(:campaign, user:) }
+
+        it "renders an empty-state placeholder, not a picker" do
+          get play_campaign_path(campaign)
+          expect(response).to have_http_status(:ok)
+          expect(response.body).not_to include("Choose a scene")
+        end
       end
 
       it "renders the empty-state placeholder when the campaign has no scenes" do
