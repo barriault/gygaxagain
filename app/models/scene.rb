@@ -68,6 +68,22 @@ class Scene < ApplicationRecord
     scope.order(:occurred_at, :id)
   end
 
+  def current_visit_started_at
+    prior_entry = Event.joins(:scene)
+                       .where(scenes: { campaign_id: campaign_id })
+                       .where(kind: "scene_transition")
+                       .where("payload ->> 'to_scene_id' = ?", id.to_s)
+                       .order(occurred_at: :desc).first
+    prior_entry&.occurred_at
+  end
+
+  def current_visit_events
+    started = current_visit_started_at
+    scope = events
+    scope = scope.where("occurred_at > ?", started) if started
+    scope.order(:occurred_at, :id)
+  end
+
   private
 
   def derive_slug
