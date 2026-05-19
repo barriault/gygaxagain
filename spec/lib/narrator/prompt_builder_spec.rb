@@ -11,9 +11,9 @@ RSpec.describe Narrator::PromptBuilder do
   context "framing call (zero events)" do
     subject(:prompt) { described_class.framing(scene:) }
 
-    it "produces three system blocks" do
-      expect(prompt.system.length).to eq(3)
-      expect(prompt.system.map { _1[:type] }).to eq(%w[text text text])
+    it "produces four system blocks" do
+      expect(prompt.system.length).to eq(4)
+      expect(prompt.system.map { _1[:type] }).to eq(%w[text text text text])
     end
 
     it "interpolates PC and companion names into the system prompt" do
@@ -116,6 +116,25 @@ RSpec.describe Narrator::PromptBuilder do
         expect(prompt.messages[assistant_idx][:content]).to include("He straightens.")
         expect(prompt.messages).to all(satisfy { |m| m[:content].to_s.length.positive? })
       end
+    end
+  end
+
+  describe "scene manifest in framing prompts" do
+    let(:campaign) { create(:campaign) }
+    let!(:current_scene) { create(:scene, campaign:, title: "Cemetery", summary: "A weathered path.", position: 1) }
+    let!(:other_scene)   { create(:scene, campaign:, title: "Entrance Hall", summary: "Sarcophagi.",      position: 2) }
+
+    it "includes the other scene's slug as a transition marker example" do
+      prompt = described_class.framing(scene: current_scene)
+      system_text = prompt.to_call_kwargs[:system].map { _1[:text] }.join("\n\n")
+      expect(system_text).to include("[[scene:entrance-hall]]")
+      expect(system_text).to include("Entrance Hall")
+    end
+
+    it "includes the current scene in the manifest as well (for self-target detection)" do
+      prompt = described_class.framing(scene: current_scene)
+      system_text = prompt.to_call_kwargs[:system].map { _1[:text] }.join("\n\n")
+      expect(system_text).to include("[[scene:cemetery]]")
     end
   end
 

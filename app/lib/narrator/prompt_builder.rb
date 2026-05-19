@@ -43,7 +43,8 @@ module Narrator
       [
         { type: "text", text: discipline_text },
         { type: "text", text: campaign_text },
-        { type: "text", text: scene_text }
+        { type: "text", text: scene_text },
+        { type: "text", text: manifest_text }
       ]
     end
 
@@ -114,6 +115,10 @@ module Narrator
         scene_vm.scene_secrets.each { lines << "- **#{_1.label}**: #{_1.content}" }
       end
       lines.join("\n")
+    end
+
+    def manifest_text
+      Narrator::SceneManifest.text_for(campaign)
     end
 
     # ── Messages ─────────────────────────────────────────────────────
@@ -215,7 +220,7 @@ module Narrator
     # ── Cache breakpoints ────────────────────────────────────────────
 
     def build_cache_breakpoints(msgs)
-      bps = [ 0, 1, 2 ]
+      bps = [ 0, 1, 2, 3 ]
       assistant_count = msgs.count { _1[:role] == "assistant" }
       bps << -2 if assistant_count >= 1
       bps
