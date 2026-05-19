@@ -44,13 +44,31 @@ module Play
       SceneAuditJob.perform_later(scene_transition_event_id: transition.id)
     end
 
+    # Trigger the player's browser to navigate to the incoming scene URL.
+    #
+    # Previous attempt registered a custom Turbo.StreamActions.visit handler
+    # via a Stimulus controller on the play wrapper, but that registration
+    # was unreliable in production (Stimulus connect / bundle timing). The
+    # current approach is deterministic Stimulus-mount: we append a tiny
+    # <div data-controller="auto-navigate" data-auto-navigate-url-value=...>
+    # into a hidden sink on the play surface. The Stimulus runtime mounts
+    # the auto-navigate controller as soon as the element appears in the
+    # DOM, and the controller calls Turbo.visit on the target URL.
     def broadcast_redirect
       url = Rails.application.routes.url_helpers
                  .play_campaign_scene_path(campaign, target_scene)
-      Turbo::StreamsChannel.broadcast_action_to(
+      sink_id = ActionView::RecordIdentifier.dom_id(outgoing_scene, :auto_navigate_sink)
+      html = ApplicationController.helpers.tag.div(
+        "",
+        data: {
+          controller: "auto-navigate",
+          auto_navigate_url_value: url
+        }
+      )
+      Turbo::StreamsChannel.broadcast_append_to(
         [ outgoing_scene, campaign.user ],
-        action: :visit,
-        target: url
+        target: sink_id,
+        html: html
       )
     end
   end

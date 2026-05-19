@@ -106,6 +106,42 @@ RSpec.describe NarrationJob, type: :job do
   describe "scene-transition marker post-processing" do
     let!(:next_scene) { create(:scene, campaign:, title: "Entrance Hall") }
 
+    it "re-fires the chrome refresh after stripping the marker, so the second " \
+       "refresh sees clean text" do
+      # Bug regression: the first chrome refresh runs inside finalize_success
+      # BEFORE the marker has been removed from the persisted text. With the
+      # raw [[scene:<slug>]] still present, SceneStateViewModel#phase matches
+      # OPEN_CHIP_RE and returns :awaiting_roll — leaving the composer stuck
+      # on "Roll the dice above to continue." after the transition. The second
+      # refresh, fired AFTER strip_marker_from_event_text, must see clean text
+      # so the composer can fall back to its idle / collecting state.
+      install_turbo_capture!
+      stub_anthropic_streaming(
+        text_chunks: [ "You head toward the next room.\n\n", "[[scene:entrance-hall" ],
+        stop_reason: "stop_sequence",
+        stop_sequence: "]]"
+      )
+      narration = scene.events.create!(kind: "narration", turn_number: 1,
+                                       payload: { "text" => "", "status" => "streaming", "trigger" => "resolution" })
+
+      described_class.perform_now(scene_id: scene.id, narration_event_id: narration.id, trigger: "resolution")
+
+      composer_refreshes = captured_turbo_broadcasts.select do |b|
+        b[:method] == :broadcast_replace_to &&
+          b[:kwargs][:target].to_s.include?("composer")
+      end
+      expect(composer_refreshes.size).to be >= 2,
+        "expected at least two composer-refresh broadcasts " \
+        "(one in finalize_success, one after the marker strip), got " \
+        "#{composer_refreshes.size}"
+
+      # The narration event's persisted text at the time of the SECOND refresh
+      # must have been stripped — i.e., the broadcast captured no marker. We
+      # can't see the render snapshot directly, but the event payload reflects
+      # the same state the renderable sees, and that state must be clean.
+      expect(narration.reload.payload["text"]).not_to include("[[scene:")
+    end
+
     it "creates a scene_transition event when the narrator emits a valid marker" do
       stub_anthropic_streaming(
         text_chunks: [ "You head toward the next room.\n\n", "[[scene:entrance-hall" ],

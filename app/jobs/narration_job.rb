@@ -106,6 +106,15 @@ class NarrationJob < ApplicationJob
     return if target.nil?
     Play::SceneTransitionService.perform(narration_event: event, target_scene: target)
     strip_marker_from_event_text(event)
+    # Re-fire the chrome refresh AFTER the marker has been stripped from the
+    # persisted event text. The first refresh in finalize_success ran while the
+    # narration text still contained [[scene:<slug>]], which Player::
+    # SceneStateViewModel's OPEN_CHIP_RE matches, pushing the phase to
+    # :awaiting_roll and leaving the composer stuck on "Roll the dice above to
+    # continue." This second broadcast re-derives the phase from the cleaned
+    # text, which puts the composer back to its idle "What's next?" state
+    # while the player's browser navigates to the new scene.
+    Player::ChromeBroadcaster.refresh(event.scene)
   rescue StandardError => e
     # A failure in transition handling must not retry the narration. Log and
     # leave the player on the current scene; admin can intervene if needed.

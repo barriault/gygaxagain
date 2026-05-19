@@ -29,15 +29,24 @@ RSpec.describe Play::SceneTransitionService do
       expect(SceneAuditJob).to have_been_enqueued.with(scene_transition_event_id: transition.id)
     end
 
-    it "broadcasts a turbo-stream redirect to the incoming scene URL" do
+    it "broadcasts an auto-navigate append into the play surface sink" do
+      # The Stimulus auto-navigate controller mounts on the appended <div>
+      # and calls Turbo.visit on the target URL. We rely on Stimulus mount-
+      # on-append rather than a custom StreamActions.visit registration —
+      # the latter proved unreliable in production (timing/bundler quirks).
       install_turbo_capture!
       described_class.perform(narration_event:, target_scene: incoming)
 
-      visits = captured_turbo_broadcasts
-        .select { |b| b[:method] == :broadcast_action_to }
-        .select { |b| b[:kwargs][:action] == :visit }
-      expect(visits.size).to eq(1)
-      expect(visits.first[:kwargs][:target] || visits.first[:kwargs][:url]).to include("/campaigns/#{campaign.id}/scenes/#{incoming.id}/play")
+      sink_id = ActionView::RecordIdentifier.dom_id(outgoing, :auto_navigate_sink)
+      auto_navigate_appends = captured_turbo_broadcasts.select do |b|
+        b[:method] == :broadcast_append_to && b[:kwargs][:target] == sink_id
+      end
+      expect(auto_navigate_appends.size).to eq(1)
+
+      html = auto_navigate_appends.first[:kwargs][:html].to_s
+      expect(html).to include('data-controller="auto-navigate"')
+      expect(html).to include("/campaigns/#{campaign.id}/scenes/#{incoming.id}/play")
+      expect(html).to match(/data-auto-navigate-url-value="[^"]*\/campaigns\/#{campaign.id}\/scenes\/#{incoming.id}\/play"/)
     end
   end
 end
