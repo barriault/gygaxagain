@@ -6,6 +6,10 @@ module Narrator
       new(scene:, kind: :framing).build
     end
 
+    def self.revisit_framing(scene:)
+      new(scene:, kind: :revisit_framing).build
+    end
+
     def self.resolution(scene:, current_turn_declarations:)
       new(scene:, kind: :resolution, current_turn_declarations: current_turn_declarations).build
     end
@@ -43,7 +47,8 @@ module Narrator
       [
         { type: "text", text: discipline_text },
         { type: "text", text: campaign_text },
-        { type: "text", text: scene_text }
+        { type: "text", text: scene_text },
+        { type: "text", text: manifest_text }
       ]
     end
 
@@ -116,6 +121,10 @@ module Narrator
       lines.join("\n")
     end
 
+    def manifest_text
+      Narrator::SceneManifest.text_for(campaign)
+    end
+
     # ── Messages ─────────────────────────────────────────────────────
 
     def build_messages
@@ -157,7 +166,11 @@ module Narrator
     def current_user_message
       case kind
       when :framing
-        { role: "user", content: "[Scene start] What does #{main_character_name} do?" }
+        { role: "user", content: <<~PROMPT.strip }
+          [Scene start] Establish the current scene from the party's point of view at the moment they arrive. Describe what they see, hear, and smell. Do NOT narrate the party performing any action or moving anywhere — that is the player's job. Do NOT describe locations outside this scene's spatial scope. End with the handoff question: "What does #{main_character_name} do?"
+        PROMPT
+      when :revisit_framing
+        { role: "user", content: "[Scene re-entry] The party returns to #{scene.title}. Briefly re-establish the location given the prior events on this scene, then ask what #{main_character_name} does." }
       when :resolution
         { role: "user", content: "[Turn #{turn_number}]\n" + format_declarations(current_turn_declarations) }
       when :continuation
@@ -214,6 +227,11 @@ module Narrator
 
     # ── Cache breakpoints ────────────────────────────────────────────
 
+    # Anthropic caps cache_control breakpoints at 4 per request. The four
+    # system blocks are: 0 discipline, 1 campaign, 2 scene, 3 manifest. The
+    # manifest is the smallest and the most volatile (changes when scenes are
+    # added/edited), so we skip caching it to leave room for the assistant-
+    # message breakpoint that powers conversation continuation caching.
     def build_cache_breakpoints(msgs)
       bps = [ 0, 1, 2 ]
       assistant_count = msgs.count { _1[:role] == "assistant" }

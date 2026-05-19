@@ -5,6 +5,7 @@
 #  id          :bigint           not null, primary key
 #  closed_at   :datetime
 #  position    :integer          not null
+#  slug        :string           not null
 #  summary     :text
 #  title       :string           not null
 #  created_at  :datetime         not null
@@ -15,6 +16,7 @@
 #
 #  index_scenes_on_campaign_id               (campaign_id)
 #  index_scenes_on_campaign_id_and_position  (campaign_id,position)
+#  index_scenes_on_campaign_id_and_slug      (campaign_id,slug) UNIQUE
 #  index_scenes_on_closed_at                 (closed_at)
 #
 # Foreign Keys
@@ -82,6 +84,34 @@ RSpec.describe Scene, type: :model do
     it "is true when closed_at is set" do
       scene = build(:scene, closed_at: Time.current)
       expect(scene.closed?).to be(true)
+    end
+  end
+
+  describe "slug" do
+    let(:campaign) { create(:campaign) }
+
+    it "auto-derives slug from title on create" do
+      scene = campaign.scenes.create!(title: "Cemetery & Tomb Approach")
+      expect(scene.slug).to eq("cemetery-tomb-approach")
+    end
+
+    it "leaves a manually set slug alone" do
+      scene = campaign.scenes.create!(title: "Cemetery", slug: "graveyard")
+      expect(scene.slug).to eq("graveyard")
+    end
+
+    it "suffixes a numeric counter on collision within a campaign" do
+      campaign.scenes.create!(title: "Hidden Passage")
+      second = campaign.scenes.create!(title: "Hidden Passage")
+      expect(second.slug).to eq("hidden-passage-2")
+    end
+
+    it "allows the same slug across different campaigns" do
+      other = create(:campaign)
+      a = campaign.scenes.create!(title: "Cemetery")
+      b = other.scenes.create!(title: "Cemetery")
+      expect(a.slug).to eq("cemetery")
+      expect(b.slug).to eq("cemetery")
     end
   end
 end

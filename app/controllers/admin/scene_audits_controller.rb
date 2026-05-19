@@ -3,7 +3,7 @@ module Admin
     before_action :load_scene
 
     def show
-      @audit = @scene.audit
+      @audit = @scene.audits.order(:created_at).last
       render Admin::SceneAudits::ShowComponent.new(scene: @scene, audit: @audit)
     end
 

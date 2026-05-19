@@ -61,7 +61,7 @@ module Admin
     end
 
     def scene_params
-      params.require(:scene).permit(:title, :summary)
+      params.require(:scene).permit(:title, :summary, :slug)
     end
   end
 end

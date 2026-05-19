@@ -44,9 +44,9 @@ RSpec.describe Play::Scenes::PlayComponent, type: :component do
       expect(rendered.to_s).to include("roster")
     end
 
-    it "disables the scene picker with tooltip" do
-      rendered = render_inline(described_class.new(scene: scene))
-      expect(rendered.to_s).to include("Scene transitions arrive in Phase 9.3")
+    it "does not render the legacy 'Scenes ▾' button" do
+      rendered = render_inline(described_class.new(scene: scene)).to_html
+      expect(rendered).not_to include("Scenes ▾")
     end
 
     # dice_chip_controller.js does `this.element.closest("[data-scene-id]")` —

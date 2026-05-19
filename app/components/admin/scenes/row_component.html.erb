@@ -16,7 +16,6 @@
                   method: :post,
                   disabled: last?,
                   class: "rounded px-2 py-1 text-xs text-slate-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed bg-slate-800" %>
-    <%= render Admin::Scenes::CloseButtonComponent.new(scene: scene) %>
 
     <% if scene.closed? %>
       <%= link_to "View audit",

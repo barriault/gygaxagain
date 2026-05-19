@@ -80,6 +80,24 @@ RSpec.describe "Admin::Scenes", type: :request do
     end
   end
 
+  describe "PATCH /campaigns/:campaign_id/scenes/:id with slug" do
+    let!(:scene) { create(:scene, campaign: campaign) }
+
+    before { sign_in user }
+
+    it "allows admin to update the slug" do
+      patch "/campaigns/#{campaign.id}/scenes/#{scene.id}",
+            params: { scene: { slug: "renamed-slug" } }
+      expect(scene.reload.slug).to eq("renamed-slug")
+    end
+
+    it "rejects an invalid slug (spaces / capitals)" do
+      patch "/campaigns/#{campaign.id}/scenes/#{scene.id}",
+            params: { scene: { slug: "Bad Slug" } }
+      expect(scene.reload.slug).not_to eq("Bad Slug")
+    end
+  end
+
   describe "DELETE /campaigns/:campaign_id/scenes/:id" do
     let!(:scene) { create(:scene, campaign: campaign) }
 

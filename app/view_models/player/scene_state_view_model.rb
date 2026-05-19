@@ -2,6 +2,12 @@ module Player
   class SceneStateViewModel < ApplicationViewModel
     OPEN_CHIP_RE  = /\[\[.*\]\]\s*\z/m
     HANDOFF_RE    = /\?\s*\z/
+    # Scene-transition markers ([[scene:<slug>]]) look like an open dice chip
+    # to OPEN_CHIP_RE and would otherwise push the phase to :awaiting_roll,
+    # leaving the composer stuck on "Roll the dice above to continue." after
+    # a narrator-emitted transition. Strip the marker before phase detection
+    # — chip detection here only, the player's rendered text is unaffected.
+    SCENE_MARKER_RE = /\[\[scene:[a-z0-9-]+\]\]/
 
     def initialize(scene)
       @scene = scene
@@ -115,7 +121,7 @@ module Player
     end
 
     def last_narration_text
-      (last_narration&.payload || {})["text"].to_s
+      (last_narration&.payload || {})["text"].to_s.gsub(SCENE_MARKER_RE, "")
     end
 
     def last_narration_open_chip?

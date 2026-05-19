@@ -21,5 +21,19 @@ RSpec.describe Narrator::ChipParser do
       expect(result.chips).to be_empty
       expect(result.open_chip?).to be(false)
     end
+
+    it "ignores scene-transition markers when looking for open chips" do
+      # The composer would otherwise get stuck on 'Roll the dice above to
+      # continue.' after a narrator-emitted [[scene:<slug>]] transition.
+      result = described_class.parse("You step through the door. [[scene:the-tomb-entrance-hall]]")
+      expect(result.chips).to be_empty
+      expect(result.open_chip?).to be(false)
+    end
+
+    it "ignores scene markers but still detects a real open chip" do
+      result = described_class.parse("After all that [[scene:foo]] [[1d20+3 — Caine Insight")
+      expect(result.open_chip?).to be(true)
+      expect(result.open_chip[:expression]).to eq("1d20+3")
+    end
   end
 end

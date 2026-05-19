@@ -259,4 +259,17 @@ RSpec.describe "Admin::Campaigns", type: :request do
       expect(campaign.reload.main_character).to be_nil
     end
   end
+
+  describe "PATCH /campaigns/:id with start_scene_id" do
+    let(:user) { create(:user) }
+    before { sign_in user; host! "admin.gygaxagain.com" }
+
+    let(:campaign) { create(:campaign, user:) }
+    let!(:scene)   { create(:scene, campaign:) }
+
+    it "persists start_scene_id" do
+      patch admin_campaign_path(campaign), params: { campaign: { start_scene_id: scene.id } }
+      expect(campaign.reload.start_scene).to eq(scene)
+    end
+  end
 end

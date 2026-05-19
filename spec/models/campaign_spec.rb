@@ -9,17 +9,20 @@
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  main_character_id :bigint
+#  start_scene_id    :bigint
 #  user_id           :bigint           not null
 #
 # Indexes
 #
 #  index_campaigns_on_main_character_id       (main_character_id)
+#  index_campaigns_on_start_scene_id          (start_scene_id)
 #  index_campaigns_on_user_id                 (user_id)
 #  index_campaigns_on_user_id_and_lower_name  (user_id, lower((name)::text)) UNIQUE
 #
 # Foreign Keys
 #
 #  fk_rails_...  (main_character_id => player_characters.id) ON DELETE => nullify
+#  fk_rails_...  (start_scene_id => scenes.id) ON DELETE => nullify
 #  fk_rails_...  (user_id => users.id) ON DELETE => cascade
 #
 require "rails_helper"
@@ -112,14 +115,42 @@ RSpec.describe Campaign, type: :model do
       scene_a  = create(:scene, campaign: campaign)
       scene_b  = create(:scene, campaign: campaign)
       audit_a  = create(:scene_audit, scene: scene_a)
-      create(:scene_audit, scene: scene_b)
+      audit_b  = create(:scene_audit, scene: scene_b)
 
-      expect(campaign.scene_audits).to contain_exactly(audit_a, scene_b.audit)
+      expect(campaign.scene_audits).to contain_exactly(audit_a, audit_b)
     end
 
     it "is empty for a fresh campaign with no closed scenes" do
       campaign = create(:campaign)
       expect(campaign.scene_audits).to be_empty
+    end
+  end
+
+  describe "start_scene association" do
+    let(:campaign) { create(:campaign) }
+    let(:scene)    { create(:scene, campaign:) }
+
+    it "is optional" do
+      expect(campaign).to be_valid
+      expect(campaign.start_scene).to be_nil
+    end
+
+    it "accepts a scene belonging to this campaign" do
+      campaign.update!(start_scene: scene)
+      expect(campaign.reload.start_scene).to eq(scene)
+    end
+
+    it "rejects a scene from a different campaign" do
+      other_scene = create(:scene, campaign: create(:campaign))
+      campaign.start_scene = other_scene
+      expect(campaign).not_to be_valid
+      expect(campaign.errors[:start_scene]).to include("must belong to this campaign")
+    end
+
+    it "nullifies on scene destroy" do
+      campaign.update!(start_scene: scene)
+      scene.destroy
+      expect(campaign.reload.start_scene_id).to be_nil
     end
   end
 end
