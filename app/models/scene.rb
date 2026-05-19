@@ -28,6 +28,7 @@ class Scene < ApplicationRecord
   has_many :events, dependent: :destroy
   has_many :llm_calls, dependent: :nullify
   has_many :scene_secrets, dependent: :destroy
+  alias_method :secrets, :scene_secrets
   has_one :audit, class_name: "SceneAudit", dependent: :destroy
 
   acts_as_list scope: :campaign
