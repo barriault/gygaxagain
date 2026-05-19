@@ -27,4 +27,28 @@ RSpec.describe Narrator::SystemPrompt do
       expect(described_class.text).to include("{companion_names}")
     end
   end
+
+  describe "scene boundaries" do
+    subject(:text) { described_class.text }
+
+    it "includes the scene-boundary section" do
+      expect(text).to include("# Scene boundaries")
+    end
+
+    it "instructs the narrator to emit a [[scene:<slug>]] marker on declared movement" do
+      expect(text).to include("[[scene:<slug>]]")
+    end
+
+    it "instructs the narrator to stop after the marker without describing the new location" do
+      expect(text).to match(/Do not describe the new location/i)
+    end
+
+    it "instructs the narrator to refuse out-of-manifest movement" do
+      expect(text).to match(/set up the scene in admin/i)
+    end
+
+    it "forbids narrator-initiated transitions" do
+      expect(text).to match(/only emit a marker when the player has just declared movement/i)
+    end
+  end
 end
