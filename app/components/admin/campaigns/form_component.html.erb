@@ -41,6 +41,17 @@
         </div>
       <% end %>
 
+      <% if campaign.scenes.any? %>
+        <div>
+          <%= f.label :start_scene_id, "Start scene", class: "block text-sm uppercase tracking-widest text-slate-400" %>
+          <%= f.select :start_scene_id,
+                       campaign.scenes.order(:position).pluck(:title, :id),
+                       { include_blank: "(none — set after creating a scene)" },
+                       class: "mt-2 rounded bg-slate-800 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-500" %>
+          <p class="mt-1 text-xs text-slate-500">The scene the play surface opens to when no transitions have happened yet.</p>
+        </div>
+      <% end %>
+
       <div class="flex items-center gap-4">
         <%= f.submit (campaign.persisted? ? "Update campaign" : "Create campaign"),
                      class: "rounded bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-white" %>

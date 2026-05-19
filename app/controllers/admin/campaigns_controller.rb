@@ -65,7 +65,7 @@ module Admin
     end
 
     def campaign_params
-      params.require(:campaign).permit(:name, :description, :main_character_id)
+      params.require(:campaign).permit(:name, :description, :main_character_id, :start_scene_id)
     end
   end
 end
