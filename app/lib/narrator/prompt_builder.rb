@@ -6,6 +6,10 @@ module Narrator
       new(scene:, kind: :framing).build
     end
 
+    def self.revisit_framing(scene:)
+      new(scene:, kind: :revisit_framing).build
+    end
+
     def self.resolution(scene:, current_turn_declarations:)
       new(scene:, kind: :resolution, current_turn_declarations: current_turn_declarations).build
     end
@@ -163,6 +167,8 @@ module Narrator
       case kind
       when :framing
         { role: "user", content: "[Scene start] What does #{main_character_name} do?" }
+      when :revisit_framing
+        { role: "user", content: "[Scene re-entry] The party returns to #{scene.title}. Briefly re-establish the location given the prior events on this scene, then ask what #{main_character_name} does." }
       when :resolution
         { role: "user", content: "[Turn #{turn_number}]\n" + format_declarations(current_turn_declarations) }
       when :continuation

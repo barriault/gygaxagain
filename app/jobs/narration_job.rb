@@ -61,6 +61,8 @@ class NarrationJob < ApplicationJob
     case trigger.to_s
     when "framing"
       Narrator::PromptBuilder.framing(scene: scene)
+    when "revisit_framing"
+      Narrator::PromptBuilder.revisit_framing(scene: scene)
     when "resolution"
       decls = scene.events
                    .where(kind: "pc_declaration",

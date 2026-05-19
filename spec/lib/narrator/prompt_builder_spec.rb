@@ -138,6 +138,27 @@ RSpec.describe Narrator::PromptBuilder do
     end
   end
 
+  describe ".revisit_framing" do
+    let(:campaign) { create(:campaign, name: "Revisit Campaign") }
+    let!(:pc) { create(:player_character, campaign:, name: "Strider", role: "pc").tap { campaign.update!(main_character: _1) } }
+    let(:scene) { create(:scene, campaign:, title: "Entrance Hall") }
+
+    it "returns a prompt whose current-user message acknowledges return" do
+      prompt = described_class.revisit_framing(scene: scene)
+      msgs = prompt.to_call_kwargs[:messages]
+      user_msg = msgs.last
+      expect(user_msg[:role]).to eq("user")
+      expect(user_msg[:content]).to match(/return.*Entrance Hall/i)
+    end
+
+    it "includes the scene's full briefing (secrets) in the system blocks" do
+      create(:scene_secret, scene:, label: "Hidden", content: "trapped chest")
+      prompt = described_class.revisit_framing(scene: scene)
+      system_text = prompt.to_call_kwargs[:system].map { _1[:text] }.join("\n\n")
+      expect(system_text).to include("trapped chest")
+    end
+  end
+
   describe "asymmetry-NOT-protected (narrator prompt is DM-side)" do
     # PromptBuilder *should* include secrets — this is not a leak, it's the contract.
     # The asymmetry meta-spec covers Player VMs and Play components, not PromptBuilder.
