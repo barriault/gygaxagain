@@ -94,6 +94,21 @@ class NarrationJob < ApplicationJob
     end
     broadcast_replace(event)
     Player::ChromeBroadcaster.refresh(event.scene)
+    process_transition_marker(event, final_text)
+  end
+
+  def process_transition_marker(event, final_text)
+    target = Narrator::TransitionMarkerParser.parse(
+      final_text,
+      current_scene: event.scene,
+      campaign: event.scene.campaign
+    )
+    return if target.nil?
+    Play::SceneTransitionService.perform(narration_event: event, target_scene: target)
+  rescue StandardError => e
+    # A failure in transition handling must not retry the narration. Log and
+    # leave the player on the current scene; admin can intervene if needed.
+    Rails.logger.error("[NarrationJob] transition post-process failed: #{e.class}: #{e.message}")
   end
 
   # Anthropic strips the matched stop sequence from the streamed text. Re-append

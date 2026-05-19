@@ -102,4 +102,50 @@ RSpec.describe NarrationJob, type: :job do
       expect(narration.reload.payload["status"]).to eq("errored")
     end
   end
+
+  describe "scene-transition marker post-processing" do
+    let!(:next_scene) { create(:scene, campaign:, title: "Entrance Hall") }
+
+    it "creates a scene_transition event when the narrator emits a valid marker" do
+      stub_anthropic_streaming(
+        text_chunks: [ "You head toward the next room.\n\n", "[[scene:entrance-hall" ],
+        stop_reason: "stop_sequence",
+        stop_sequence: "]]"
+      )
+      narration = scene.events.create!(kind: "narration", turn_number: 1,
+                                       payload: { "text" => "", "status" => "streaming", "trigger" => "resolution" })
+
+      expect {
+        described_class.perform_now(scene_id: scene.id, narration_event_id: narration.id, trigger: "resolution")
+      }.to change { Event.where(kind: "scene_transition").count }.by(1)
+
+      transition = Event.where(kind: "scene_transition").last
+      expect(transition.scene).to eq(scene)
+      expect(transition.payload["to_scene_id"]).to eq(next_scene.id)
+    end
+
+    it "does not create a transition event when no marker is present" do
+      stub_anthropic_streaming(text_chunks: [ "Just narration. " ])
+      narration = scene.events.create!(kind: "narration", turn_number: 1,
+                                       payload: { "text" => "", "status" => "streaming", "trigger" => "resolution" })
+
+      expect {
+        described_class.perform_now(scene_id: scene.id, narration_event_id: narration.id, trigger: "resolution")
+      }.not_to change { Event.where(kind: "scene_transition").count }
+    end
+
+    it "does not create a transition event when the marker slug is unknown" do
+      stub_anthropic_streaming(
+        text_chunks: [ "Off into the woods.\n\n", "[[scene:nowhere" ],
+        stop_reason: "stop_sequence",
+        stop_sequence: "]]"
+      )
+      narration = scene.events.create!(kind: "narration", turn_number: 1,
+                                       payload: { "text" => "", "status" => "streaming", "trigger" => "resolution" })
+
+      expect {
+        described_class.perform_now(scene_id: scene.id, narration_event_id: narration.id, trigger: "resolution")
+      }.not_to change { Event.where(kind: "scene_transition").count }
+    end
+  end
 end
