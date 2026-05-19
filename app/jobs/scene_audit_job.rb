@@ -1,11 +1,13 @@
 class SceneAuditJob < ApplicationJob
   queue_as :default
 
-  def perform(scene_id)
-    scene = Scene.find(scene_id)
-    return if scene.audit.present?
+  def perform(scene_transition_event_id:)
+    transition = Event.find(scene_transition_event_id)
+    return unless transition.kind == "scene_transition"
+    return if SceneAudit.exists?(scene_transition_event_id: transition.id)
 
-    prompt = Narrator::AuditPromptBuilder.call(scene: scene)
+    scene = transition.scene
+    prompt = Narrator::AuditPromptBuilder.call(scene: scene, transition_event: transition)
 
     llm_call = Llm::Call.execute(
       purpose: :bookkeeper_audit,
@@ -18,6 +20,7 @@ class SceneAuditJob < ApplicationJob
 
     SceneAudit.create!(
       scene: scene,
+      scene_transition_event: transition,
       llm_call: llm_call,
       verdict: parsed.fetch(:verdict),
       result: parsed.fetch(:result)

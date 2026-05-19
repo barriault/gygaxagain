@@ -34,7 +34,7 @@ class Campaign < ApplicationRecord
   has_many :npcs,      dependent: :destroy
   has_many :player_characters, dependent: :destroy
   has_many :scenes, dependent: :destroy
-  has_many :scene_audits, through: :scenes, source: :audit
+  has_many :scene_audits, through: :scenes, source: :audits
 
   validates :name, presence: true,
                    length: { maximum: 100 },

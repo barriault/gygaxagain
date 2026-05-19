@@ -115,9 +115,9 @@ RSpec.describe Campaign, type: :model do
       scene_a  = create(:scene, campaign: campaign)
       scene_b  = create(:scene, campaign: campaign)
       audit_a  = create(:scene_audit, scene: scene_a)
-      create(:scene_audit, scene: scene_b)
+      audit_b  = create(:scene_audit, scene: scene_b)
 
-      expect(campaign.scene_audits).to contain_exactly(audit_a, scene_b.audit)
+      expect(campaign.scene_audits).to contain_exactly(audit_a, audit_b)
     end
 
     it "is empty for a fresh campaign with no closed scenes" do

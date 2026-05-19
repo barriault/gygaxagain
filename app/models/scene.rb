@@ -29,7 +29,7 @@ class Scene < ApplicationRecord
   has_many :llm_calls, dependent: :nullify
   has_many :scene_secrets, dependent: :destroy
   alias_method :secrets, :scene_secrets
-  has_one :audit, class_name: "SceneAudit", dependent: :destroy
+  has_many :audits, class_name: "SceneAudit", dependent: :destroy
 
   acts_as_list scope: :campaign
 
@@ -42,6 +42,30 @@ class Scene < ApplicationRecord
 
   def closed?
     closed_at.present?
+  end
+
+  # Returns the events that belong to the visit ending at the given
+  # outbound scene_transition event. A "visit" is the contiguous run of
+  # events on this scene starting at either (a) scene creation, or (b)
+  # the previous scene_transition event with payload.to_scene_id == self.id,
+  # and ending at the given outbound transition event (exclusive of the
+  # transition event itself).
+  def events_in_visit_ending_at(transition_event)
+    raise ArgumentError, "not an outbound transition for this scene" unless
+      transition_event.kind == "scene_transition" &&
+      transition_event.payload["from_scene_id"] == id
+
+    prior_entry = Event.joins(:scene)
+                       .where(scenes: { campaign_id: campaign_id })
+                       .where(kind: "scene_transition")
+                       .where("payload ->> 'to_scene_id' = ?", id.to_s)
+                       .where("occurred_at < ?", transition_event.occurred_at)
+                       .order(occurred_at: :desc).first
+
+    scope = events.where("occurred_at <= ?", transition_event.occurred_at)
+                  .where.not(id: transition_event.id)
+    scope = scope.where("occurred_at > ?", prior_entry.occurred_at) if prior_entry
+    scope.order(:occurred_at, :id)
   end
 
   private

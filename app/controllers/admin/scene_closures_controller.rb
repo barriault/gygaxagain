@@ -9,9 +9,8 @@ module Admin
       end
 
       @scene.update!(closed_at: Time.current)
-      SceneAuditJob.perform_later(@scene.id)
       redirect_to admin_campaign_path(@scene.campaign),
-                  notice: "Scene closed; audit running."
+                  notice: "Scene closed."
     end
 
     private

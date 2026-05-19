@@ -1,11 +1,12 @@
 module Narrator
   class AuditPromptBuilder
-    def self.call(scene:)
-      new(scene: scene).call
+    def self.call(scene:, transition_event: nil)
+      new(scene: scene, transition_event: transition_event).call
     end
 
-    def initialize(scene:)
+    def initialize(scene:, transition_event: nil)
       @scene = scene
+      @transition_event = transition_event
     end
 
     def call
@@ -20,9 +21,15 @@ module Narrator
     private
 
     def scene_transcript
-      vm = Narrator::SceneAuditViewModel.new(@scene)
-      header = "# Scene: #{vm.title}\n\n#{vm.summary}\n\n# Events\n\n"
-      header + vm.events.map { event_line(_1) }.join("\n\n")
+      events = scoped_events
+      vm_events = events.map { Narrator::EventViewModel.new(_1) }
+      header = "# Scene: #{@scene.title}\n\n#{@scene.summary}\n\n# Events (this visit)\n\n"
+      header + vm_events.map { event_line(_1) }.join("\n\n")
+    end
+
+    def scoped_events
+      return @scene.events.order(:occurred_at, :id) if @transition_event.nil?
+      @scene.events_in_visit_ending_at(@transition_event)
     end
 
     def event_line(event_vm)

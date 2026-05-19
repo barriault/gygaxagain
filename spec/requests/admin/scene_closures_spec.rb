@@ -13,11 +13,10 @@ RSpec.describe "Admin::SceneClosures", type: :request do
     context "authenticated" do
       before { sign_in user }
 
-      it "sets closed_at and enqueues SceneAuditJob" do
+      it "sets closed_at" do
         expect {
           post path
         }.to change { scene.reload.closed_at }.from(nil)
-         .and have_enqueued_job(SceneAuditJob).with(scene.id)
 
         expect(response).to redirect_to("/campaigns/#{campaign.id}")
         follow_redirect!
@@ -26,9 +25,7 @@ RSpec.describe "Admin::SceneClosures", type: :request do
 
       it "rejects already-closed scenes with an alert" do
         scene.update!(closed_at: Time.current)
-        expect {
-          post path
-        }.not_to have_enqueued_job(SceneAuditJob)
+        post path
 
         expect(response).to redirect_to("/campaigns/#{campaign.id}")
         follow_redirect!
