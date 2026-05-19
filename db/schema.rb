@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_16_155121) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_123719) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -147,10 +147,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_16_155121) do
     t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.integer "position", null: false
+    t.string "slug", null: false
     t.text "summary"
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.index ["campaign_id", "position"], name: "index_scenes_on_campaign_id_and_position"
+    t.index ["campaign_id", "slug"], name: "index_scenes_on_campaign_id_and_slug", unique: true
     t.index ["campaign_id"], name: "index_scenes_on_campaign_id"
     t.index ["closed_at"], name: "index_scenes_on_closed_at"
   end
