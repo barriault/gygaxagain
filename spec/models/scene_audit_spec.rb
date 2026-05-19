@@ -21,7 +21,7 @@
 #
 # Foreign Keys
 #
-#  fk_rails_...  (llm_call_id => llm_calls.id) ON DELETE => restrict
+#  fk_rails_...  (llm_call_id => llm_calls.id) ON DELETE => cascade
 #  fk_rails_...  (scene_id => scenes.id) ON DELETE => cascade
 #  fk_rails_...  (scene_transition_event_id => events.id) ON DELETE => nullify
 #
@@ -89,6 +89,21 @@ RSpec.describe SceneAudit do
     it "is removed when its scene is destroyed" do
       audit = create(:scene_audit)
       expect { audit.scene.destroy }.to change(SceneAudit, :count).by(-1)
+    end
+  end
+
+  describe "llm_call destroy cascade" do
+    let(:scene)    { create(:scene) }
+    let(:llm_call) { create(:llm_call, scene:) }
+    let(:transition_event) {
+      create(:event, :scene_transition, scene:,
+             payload: { "from_scene_id" => scene.id, "to_scene_id" => 999 })
+    }
+
+    it "destroys the audit when its llm_call is destroyed" do
+      audit = create(:scene_audit, scene:, llm_call:, scene_transition_event: transition_event)
+      expect { llm_call.destroy }.to change(SceneAudit, :count).by(-1)
+      expect(SceneAudit.exists?(audit.id)).to be(false)
     end
   end
 end

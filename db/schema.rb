@@ -199,7 +199,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_125122) do
   add_foreign_key "npcs", "campaigns", on_delete: :cascade
   add_foreign_key "player_characters", "campaigns", on_delete: :cascade
   add_foreign_key "scene_audits", "events", column: "scene_transition_event_id", on_delete: :nullify
-  add_foreign_key "scene_audits", "llm_calls", on_delete: :restrict
+  add_foreign_key "scene_audits", "llm_calls", on_delete: :cascade
   add_foreign_key "scene_audits", "scenes", on_delete: :cascade
   add_foreign_key "scene_secrets", "scenes", on_delete: :cascade
   add_foreign_key "scenes", "campaigns", on_delete: :cascade

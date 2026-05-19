@@ -21,7 +21,7 @@
 #
 # Foreign Keys
 #
-#  fk_rails_...  (llm_call_id => llm_calls.id) ON DELETE => restrict
+#  fk_rails_...  (llm_call_id => llm_calls.id) ON DELETE => cascade
 #  fk_rails_...  (scene_id => scenes.id) ON DELETE => cascade
 #  fk_rails_...  (scene_transition_event_id => events.id) ON DELETE => nullify
 #

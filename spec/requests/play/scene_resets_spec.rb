@@ -59,4 +59,30 @@ RSpec.describe "Play::SceneResets", type: :request do
       expect { event.reload }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
+
+  context "when the scene has a SceneAudit pointing at an llm_call scoped to this scene" do
+    # Reproduces the FK violation that previously broke Reset: the audit's
+    # llm_call_id pointed at an llm_call with scene_id == this scene, so the
+    # bulk delete of llm_calls tripped scene_audits' FK constraint. With the
+    # cascade in place, the audit row goes away with its llm_call.
+    let!(:transition) {
+      create(:event, scene:, kind: "scene_transition",
+             payload: { "from_scene_id" => scene.id, "to_scene_id" => other.id })
+    }
+    let!(:audit_llm_call) { create(:llm_call, scene:, created_at: 30.seconds.ago) }
+    let!(:audit) {
+      create(:scene_audit, scene:, llm_call: audit_llm_call,
+             scene_transition_event: transition)
+    }
+
+    it "succeeds (cascades the audit when its llm_call is wiped)" do
+      expect {
+        post campaign_scene_reset_path(campaign, scene)
+      }.not_to raise_error
+
+      expect(response).to have_http_status(:see_other)
+      expect(LlmCall.exists?(audit_llm_call.id)).to be(false)
+      expect(SceneAudit.exists?(audit.id)).to be(false)
+    end
+  end
 end
