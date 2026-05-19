@@ -225,8 +225,13 @@ module Narrator
 
     # ── Cache breakpoints ────────────────────────────────────────────
 
+    # Anthropic caps cache_control breakpoints at 4 per request. The four
+    # system blocks are: 0 discipline, 1 campaign, 2 scene, 3 manifest. The
+    # manifest is the smallest and the most volatile (changes when scenes are
+    # added/edited), so we skip caching it to leave room for the assistant-
+    # message breakpoint that powers conversation continuation caching.
     def build_cache_breakpoints(msgs)
-      bps = [ 0, 1, 2, 3 ]
+      bps = [ 0, 1, 2 ]
       assistant_count = msgs.count { _1[:role] == "assistant" }
       bps << -2 if assistant_count >= 1
       bps
