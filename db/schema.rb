@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_124448) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_125122) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -127,10 +127,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_124448) do
     t.bigint "llm_call_id", null: false
     t.jsonb "result", default: {}, null: false
     t.bigint "scene_id", null: false
+    t.bigint "scene_transition_event_id"
     t.datetime "updated_at", null: false
     t.string "verdict", null: false
     t.index ["llm_call_id"], name: "index_scene_audits_on_llm_call_id"
-    t.index ["scene_id"], name: "index_scene_audits_on_scene_id", unique: true
+    t.index ["scene_id", "created_at"], name: "index_scene_audits_on_scene_id_and_created_at"
+    t.index ["scene_transition_event_id"], name: "index_scene_audits_on_scene_transition_event_id"
+    t.index ["scene_transition_event_id"], name: "index_scene_audits_on_transition_event_id_unique", unique: true, where: "(scene_transition_event_id IS NOT NULL)"
     t.index ["verdict"], name: "index_scene_audits_on_verdict"
   end
 
@@ -195,6 +198,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_124448) do
   add_foreign_key "npc_secrets", "npcs", on_delete: :cascade
   add_foreign_key "npcs", "campaigns", on_delete: :cascade
   add_foreign_key "player_characters", "campaigns", on_delete: :cascade
+  add_foreign_key "scene_audits", "events", column: "scene_transition_event_id", on_delete: :nullify
   add_foreign_key "scene_audits", "llm_calls", on_delete: :restrict
   add_foreign_key "scene_audits", "scenes", on_delete: :cascade
   add_foreign_key "scene_secrets", "scenes", on_delete: :cascade
