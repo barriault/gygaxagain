@@ -28,6 +28,7 @@ Task 10 (TransitionMarkerParser) ──→ Task 11 (SceneTransitionService) ─�
 Task 17 (admin scene slug form) — independent after Task 1
 Task 18, 19 (UI removal) — independent
 Task 20 (integration spec) — last, integrates everything
+Task 21 (Reset scoped to current visit) — depends on the visit helpers from Task 12; can run anytime after Task 12
 ```
 
 Each task is self-contained and ends with a commit.
@@ -2559,6 +2560,189 @@ asserting that (a) campaign auto-resumes, (b) each transition
 creates a scene_transition event on the outgoing scene, (c) per-
 visit audits enqueue, (d) revisit framing fires on the second
 arrival at cemetery.
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+EOF
+)"
+```
+
+---
+
+## Task 21: Scope `Play::SceneResetsController` to current visit only
+
+**Background:** Today's Reset wipes every event and LLM call on a scene. With revisitable scenes, that would destroy prior-visit history when the player just wanted to retry the current entry. Limit the destruction to events with `occurred_at > current_visit_started_at`.
+
+**Files:**
+- Modify: `app/models/scene.rb` (add `current_visit_started_at`, `current_visit_events`)
+- Modify: `app/controllers/play/scene_resets_controller.rb`
+- Modify: `app/components/play/scenes/play_component.html.erb` (confirm-dialog text)
+- Test: `spec/requests/play/scene_resets_spec.rb`
+
+- [ ] **Step 1: Write the failing request spec**
+
+Create `spec/requests/play/scene_resets_spec.rb`:
+
+```ruby
+require "rails_helper"
+
+RSpec.describe "Play::SceneResets", type: :request do
+  let(:user)     { create(:user) }
+  let(:campaign) { create(:campaign, user:) }
+  let(:scene)    { create(:scene, campaign:) }
+  let(:other)    { create(:scene, campaign:) }
+
+  before { sign_in user }
+
+  context "on a revisit (prior arrival exists)" do
+    let!(:visit1_narration) {
+      create(:event, scene:, kind: "narration",
+             payload: { "text" => "visit 1 narration", "status" => "complete" },
+             occurred_at: 5.minutes.ago)
+    }
+    let!(:outbound) {
+      create(:event, scene:, kind: "scene_transition",
+             payload: { "from_scene_id" => scene.id, "to_scene_id" => other.id },
+             occurred_at: 4.minutes.ago)
+    }
+    let!(:return_transition) {
+      create(:event, scene: other, kind: "scene_transition",
+             payload: { "from_scene_id" => other.id, "to_scene_id" => scene.id },
+             occurred_at: 2.minutes.ago)
+    }
+    let!(:visit2_narration) {
+      create(:event, scene:, kind: "narration",
+             payload: { "text" => "visit 2 narration", "status" => "complete" },
+             occurred_at: 1.minute.ago)
+    }
+
+    it "clears only current-visit events; prior-visit events stay" do
+      post play_campaign_scene_reset_path(campaign, scene)
+
+      expect { visit1_narration.reload }.not_to raise_error
+      expect { outbound.reload         }.not_to raise_error
+      expect { return_transition.reload }.not_to raise_error
+      expect { visit2_narration.reload }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+
+    it "clears only LLM calls created after the visit started" do
+      old_call = create(:llm_call, scene:, created_at: 10.minutes.ago)
+      new_call = create(:llm_call, scene:, created_at: 30.seconds.ago)
+      post play_campaign_scene_reset_path(campaign, scene)
+      expect { old_call.reload }.not_to raise_error
+      expect { new_call.reload }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
+  context "on a first visit (no prior arrivals)" do
+    let!(:event) {
+      create(:event, scene:, kind: "narration",
+             payload: { "text" => "first visit", "status" => "complete" })
+    }
+
+    it "clears everything (current visit IS the whole scene)" do
+      post play_campaign_scene_reset_path(campaign, scene)
+      expect { event.reload }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+end
+```
+
+- [ ] **Step 2: Run the spec; verify it fails**
+
+```bash
+bundle exec rspec spec/requests/play/scene_resets_spec.rb -fd
+```
+
+Expected: the "clears only current-visit events" example FAILS — current controller wipes everything.
+
+- [ ] **Step 3: Add visit helpers to `Scene`**
+
+Edit `app/models/scene.rb` — add below `events_in_visit_ending_at` (introduced in Task 12):
+
+```ruby
+  def current_visit_started_at
+    prior_entry = Event.joins(:scene)
+                       .where(scenes: { campaign_id: campaign_id })
+                       .where(kind: "scene_transition")
+                       .where("payload ->> 'to_scene_id' = ?", id.to_s)
+                       .order(occurred_at: :desc).first
+    prior_entry&.occurred_at
+  end
+
+  def current_visit_events
+    started = current_visit_started_at
+    scope = events
+    scope = scope.where("occurred_at > ?", started) if started
+    scope.order(:occurred_at, :id)
+  end
+```
+
+- [ ] **Step 4: Rewrite `Play::SceneResetsController#create` to scope deletion**
+
+Replace `app/controllers/play/scene_resets_controller.rb`:
+
+```ruby
+module Play
+  # Alpha-only: clear the CURRENT VISIT's play history (events + LLM calls)
+  # so the player can retry from a clean re-entry. Prior visits to this
+  # scene are preserved.
+  class SceneResetsController < ::ApplicationController
+    def create
+      Rails.logger.info("[SceneReset] ENTER scene_id=#{params[:scene_id]} user=#{current_user&.id}")
+      scene = Scene.find(params[:scene_id])
+      raise ActiveRecord::RecordNotFound unless current_user.campaigns.exists?(id: scene.campaign_id)
+
+      started = scene.current_visit_started_at
+      event_ids = scene.current_visit_events.pluck(:id)
+
+      Event.transaction do
+        Event.where(id: event_ids).destroy_all
+        llm_scope = LlmCall.where(scene_id: scene.id)
+        llm_scope = llm_scope.where("created_at > ?", started) if started
+        llm_scope.delete_all
+      end
+      Rails.logger.info("[SceneReset] DELETED scene=#{scene.id} events=#{event_ids.size} (visit_started_at=#{started})")
+
+      notice = started ? "This visit cleared. The scene will reframe on load." :
+                         "Scene history cleared. The scene will reframe on load."
+      redirect_to play_campaign_scene_url(scene.campaign, scene),
+                  notice: notice, status: :see_other
+    end
+  end
+end
+```
+
+- [ ] **Step 5: Update the confirm-dialog text**
+
+Edit `app/components/play/scenes/play_component.html.erb` — change the Reset button's `turbo_confirm` text:
+
+```erb
+    <%= button_to "Reset scene",
+                  helpers.campaign_scene_reset_path(scene.campaign, scene),
+                  method: :post,
+                  form: { data: { turbo: false, turbo_confirm: "Clear events from this visit? Earlier visits to this scene are preserved." } },
+                  class: "rounded border border-rose-800 px-3 py-1 text-sm text-rose-300 hover:bg-rose-900/40 hover:border-rose-600" %>
+```
+
+- [ ] **Step 6: Run the spec; verify it passes**
+
+```bash
+bundle exec rspec spec/requests/play/scene_resets_spec.rb -fd
+```
+
+Expected: all three examples PASS.
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add app/models/scene.rb app/controllers/play/scene_resets_controller.rb app/components/play/scenes/play_component.html.erb spec/requests/play/scene_resets_spec.rb
+git commit -m "$(cat <<'EOF'
+Scope Scene Reset to the current visit only
+
+Revisitable scenes mean a full-history wipe destroys prior-visit
+data the player wanted to keep. Reset now clears only events with
+occurred_at > current_visit_started_at (the most recent transition
+INTO this scene). First-visit behavior is unchanged.
 
 Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
 EOF

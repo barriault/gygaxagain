@@ -178,6 +178,19 @@ The sentinel match is best-effort — the spec acknowledges the narrator might p
 - `Scene#closed_at` remains on the model (don't drop the column in this phase to avoid coupling a destructive migration to a behavior change); `Scene#closed?` becomes unused. Mark the column for removal in a follow-up cleanup.
 - `Scene#acts_as_list` is unchanged — position is still used by admin scene ordering UI and by the manifest's display order.
 
+### Scene Reset semantics
+
+The "Reset scene" button in the play surface header at [app/components/play/scenes/play_component.html.erb:23](app/components/play/scenes/play_component.html.erb#L23) **stays**, but its scope narrows. Today it deletes every event and every LLM call on the scene. After Phase 9.3, scenes are revisitable — wiping the whole scene's history would destroy prior visits that the player wanted to keep.
+
+The new semantics: Reset clears only the **current visit**.
+
+- Events deleted: events on this scene with `occurred_at > current_visit_started_at`, where `current_visit_started_at` is the `occurred_at` of the most recent campaign-wide `scene_transition` event whose `payload.to_scene_id == this_scene.id`. If no such transition exists (first visit), the whole scene's events are deleted (same as today's behavior).
+- LLM calls deleted: `LlmCall.where(scene_id: scene.id).where("created_at > ?", current_visit_started_at)`. If first visit, all LLM calls for the scene.
+- Scene's prior outbound `scene_transition` events (from earlier visits) are **preserved**, since they belong to earlier visits' history.
+- Confirm dialog text updates from "Clear all events and LLM history for this scene? This cannot be undone." to "Clear events from this visit? Earlier visits to this scene are preserved."
+
+A `Scene#current_visit_events` helper and `Scene#current_visit_started_at` encapsulate the visit-boundary detection. The underlying logic mirrors `Scene#events_in_visit_ending_at` (used by the audit path) — both rely on "scene_transition events campaign-wide with to_scene_id == self.id."
+
 ## Testing
 
 ### Model and service specs
