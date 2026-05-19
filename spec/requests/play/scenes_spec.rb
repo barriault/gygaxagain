@@ -73,4 +73,39 @@ RSpec.describe "Play::Scenes", type: :request do
       }.not_to have_enqueued_job(NarrationJob)
     end
   end
+
+  describe "GET /campaigns/:campaign_id/scenes/:id/play (revisit framing)" do
+    let(:campaign)   { create(:campaign, user:) }
+    let(:scene_a)    { create(:scene, campaign:, title: "Cemetery") }
+    let(:scene_b)    { create(:scene, campaign:, title: "Entrance Hall") }
+
+    before { sign_in user }
+
+    it "fires revisit framing when the party just arrived back via a transition" do
+      create(:event, scene: scene_a, kind: "narration", payload: { "text" => "you arrive" }, occurred_at: 1.minute.ago)
+      create(:event, scene: scene_b, kind: "scene_transition",
+             payload: { "from_scene_id" => scene_b.id, "to_scene_id" => scene_a.id },
+             occurred_at: 30.seconds.ago)
+
+      expect {
+        get play_campaign_scene_path(campaign, scene_a)
+      }.to have_enqueued_job(NarrationJob).with(hash_including(trigger: "revisit_framing"))
+    end
+
+    it "fires first-visit framing when scene has no events" do
+      empty_scene = create(:scene, campaign:)
+      expect {
+        get play_campaign_scene_path(campaign, empty_scene)
+      }.to have_enqueued_job(NarrationJob).with(hash_including(trigger: "framing"))
+    end
+
+    it "fires nothing on within-visit reload" do
+      create(:event, scene: scene_a, kind: "narration",
+             payload: { "text" => "you arrive" }, occurred_at: 1.minute.ago)
+      # No transition event present anywhere — pure reload during visit.
+      expect {
+        get play_campaign_scene_path(campaign, scene_a)
+      }.not_to have_enqueued_job(NarrationJob)
+    end
+  end
 end
