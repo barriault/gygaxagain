@@ -58,5 +58,17 @@ RSpec.describe Narrator::SystemPrompt do
     it "flags hallucinated room contents as the single most serious failure" do
       expect(text).to match(/single most serious\s+discipline failure/i)
     end
+
+    it "requires a marker for BOTH inbound and outbound scene crossings" do
+      expect(text).to match(/applies in BOTH directions/i)
+    end
+
+    it "gives an outbound example" do
+      expect(text).to include("tomb door")  # from the outbound example sentence
+    end
+
+    it "tells the narrator to skip the handoff on a transition turn" do
+      expect(text).to match(/instead of writing the handoff/i)
+    end
   end
 end
