@@ -23,6 +23,17 @@
       </div>
 
       <div>
+        <%= f.label :slug, class: "block text-sm uppercase tracking-widest text-slate-400" %>
+        <%= f.text_field :slug,
+                         readonly: scene.persisted?,
+                         class: "mt-2 w-full rounded bg-slate-800 px-3 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-500 read-only:opacity-60" %>
+        <p class="mt-1 text-xs text-slate-500">
+          Auto-derived from title. Used by the narrator's <code>[[scene:&lt;slug&gt;]]</code> transition markers.
+          Edit only if you need to break a marker for an existing scene.
+        </p>
+      </div>
+
+      <div>
         <%= f.label :summary, class: "block text-sm uppercase tracking-widest text-slate-400" %>
         <%= f.text_area :summary,
                         rows: 4,
