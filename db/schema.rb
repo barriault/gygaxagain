@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_123719) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_124448) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -20,10 +20,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_123719) do
     t.text "description"
     t.bigint "main_character_id"
     t.string "name", null: false
+    t.bigint "start_scene_id"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index "user_id, lower((name)::text)", name: "index_campaigns_on_user_id_and_lower_name", unique: true
     t.index ["main_character_id"], name: "index_campaigns_on_main_character_id"
+    t.index ["start_scene_id"], name: "index_campaigns_on_start_scene_id"
     t.index ["user_id"], name: "index_campaigns_on_user_id"
   end
 
@@ -181,6 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_123719) do
   end
 
   add_foreign_key "campaigns", "player_characters", column: "main_character_id", on_delete: :nullify
+  add_foreign_key "campaigns", "scenes", column: "start_scene_id", on_delete: :nullify
   add_foreign_key "campaigns", "users", on_delete: :cascade
   add_foreign_key "events", "player_characters", column: "pc_id", on_delete: :nullify
   add_foreign_key "events", "scenes", on_delete: :cascade
