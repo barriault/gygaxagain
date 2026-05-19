@@ -48,7 +48,15 @@ RSpec.describe Narrator::SystemPrompt do
     end
 
     it "forbids narrator-initiated transitions" do
-      expect(text).to match(/only emit a marker when the player has just declared movement/i)
+      expect(text).to match(/never move(s)? the party/i)
+    end
+
+    it "forbids narrator-initiated movement explicitly" do
+      expect(text).to match(/never move(s)? the party/i)
+    end
+
+    it "flags hallucinated room contents as the single most serious failure" do
+      expect(text).to match(/single most serious\s+discipline failure/i)
     end
   end
 end

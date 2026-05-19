@@ -166,7 +166,9 @@ module Narrator
     def current_user_message
       case kind
       when :framing
-        { role: "user", content: "[Scene start] What does #{main_character_name} do?" }
+        { role: "user", content: <<~PROMPT.strip }
+          [Scene start] Establish the current scene from the party's point of view at the moment they arrive. Describe what they see, hear, and smell. Do NOT narrate the party performing any action or moving anywhere — that is the player's job. Do NOT describe locations outside this scene's spatial scope. End with the handoff question: "What does #{main_character_name} do?"
+        PROMPT
       when :revisit_framing
         { role: "user", content: "[Scene re-entry] The party returns to #{scene.title}. Briefly re-establish the location given the prior events on this scene, then ask what #{main_character_name} does." }
       when :resolution
