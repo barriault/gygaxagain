@@ -37,5 +37,6 @@
     </div>
 
     <%= render Admin::Factions::IndexComponent.new(campaign: campaign, factions: campaign.factions.order(:name)) %>
+    <%= render Admin::Npcs::IndexComponent.new(campaign: campaign, npcs: campaign.npcs.order(:name)) %>
   </div>
 </div>

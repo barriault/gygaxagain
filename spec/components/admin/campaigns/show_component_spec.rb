@@ -73,4 +73,13 @@ RSpec.describe Admin::Campaigns::ShowComponent, type: :component do
     expect(page).to have_text("Factions")
     expect(page).to have_link("Crimson Hand")
   end
+
+  it "renders the embedded NPCs section" do
+    campaign = create(:campaign)
+    create(:npc, campaign: campaign, name: "Old Mara")
+    render_inline(described_class.new(campaign: campaign))
+
+    expect(page).to have_text("NPCs")
+    expect(page).to have_link("Old Mara")
+  end
 end
