@@ -125,4 +125,14 @@ RSpec.describe "Admin::Npcs", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "GET /campaigns/:campaign_id/npcs (index)" do
+    before { sign_in user }
+
+    it "redirects to the campaign show page" do
+      get "/campaigns/#{campaign.id}/npcs"
+
+      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+    end
+  end
 end

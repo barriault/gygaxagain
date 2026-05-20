@@ -3,6 +3,10 @@ module Admin
     before_action :load_campaign
     before_action :load_faction, only: [ :show, :edit, :update, :destroy ]
 
+    def index
+      redirect_to admin_campaign_path(@campaign)
+    end
+
     def show
       render Admin::Factions::ShowComponent.new(campaign: @campaign, faction: @faction)
     end

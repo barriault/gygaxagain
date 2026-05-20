@@ -15,10 +15,11 @@ RSpec.describe Admin::FactionSecrets::ShowComponent, type: :component do
     expect(page).to have_text("Crimson Hand")
   end
 
-  it "renders an Edit link and a Back link" do
+  it "renders Edit, Delete, and Back affordances" do
     render_inline(described_class.new(campaign: campaign, faction: faction, secret: secret))
 
     expect(page).to have_link("Edit", href: edit_admin_campaign_faction_faction_secret_path(campaign, faction, secret))
+    expect(page).to have_button("Delete")
     expect(page).to have_link("← Back to #{faction.name}", href: admin_campaign_faction_path(campaign, faction))
   end
 end
