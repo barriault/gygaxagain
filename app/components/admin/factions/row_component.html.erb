@@ -1,0 +1,23 @@
+<li class="py-4 flex items-start justify-between gap-4">
+  <div class="flex-1 min-w-0">
+    <p class="text-lg font-semibold">
+      <%= link_to faction.name, helpers.admin_campaign_faction_path(campaign, faction), class: "hover:text-white" %>
+    </p>
+    <% if faction.public_description.present? %>
+      <p class="mt-1 text-sm text-slate-400 line-clamp-2"><%= faction.public_description %></p>
+    <% end %>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <%= link_to "Secrets (#{faction.secrets.count})",
+                helpers.admin_campaign_faction_path(campaign, faction),
+                class: "text-sm text-slate-300 hover:text-slate-100" %>
+    <%= link_to "Edit",
+                helpers.edit_admin_campaign_faction_path(campaign, faction),
+                class: "text-sm text-slate-300 hover:text-slate-100" %>
+    <%= button_to "Delete",
+                  helpers.admin_campaign_faction_path(campaign, faction),
+                  method: :delete,
+                  data: { turbo_confirm: "Delete '#{faction.name}'? This cannot be undone." },
+                  class: "text-sm text-rose-400 hover:text-rose-200" %>
+  </div>
+</li>
