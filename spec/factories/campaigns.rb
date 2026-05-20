@@ -3,7 +3,6 @@
 # Table name: campaigns
 #
 #  id                :bigint           not null, primary key
-#  chaos_factor      :integer          default(5), not null
 #  description       :text
 #  name              :string           not null
 #  created_at        :datetime         not null

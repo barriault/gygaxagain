@@ -18,11 +18,15 @@ RSpec.describe "Admin::PlayerCharacters", type: :request do
     before { sign_in user }
 
     describe "GET /admin/campaigns/:id/player_characters" do
-      it "renders the index" do
-        create(:player_character, campaign:, name: "Aragorn")
+      it "renders the PCs index page with the campaign header and tabs" do
+        pc = create(:player_character, campaign:, name: "Tav")
+
         get admin_campaign_player_characters_path(campaign)
+
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("Aragorn")
+        expect(response.body).to include("Tav")
+        expect(response.body).to include(campaign.name)
+        expect(response.body).to include("PCs")
       end
     end
 

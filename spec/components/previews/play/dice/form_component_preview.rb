@@ -18,7 +18,7 @@ module Play
       private
 
       def preview_scene
-        campaign = Campaign.new(name: "Preview Campaign", chaos_factor: 5)
+        campaign = Campaign.new(name: "Preview Campaign")
         Scene.new(id: 1, title: "Preview Scene", campaign: campaign)
       end
     end

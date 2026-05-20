@@ -8,7 +8,7 @@ module Admin
     end
 
     def show
-      render Admin::Campaigns::ShowComponent.new(campaign: @campaign)
+      redirect_to admin_campaign_scenes_path(@campaign)
     end
 
     def new

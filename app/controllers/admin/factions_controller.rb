@@ -4,7 +4,8 @@ module Admin
     before_action :load_faction, only: [ :show, :edit, :update, :destroy ]
 
     def index
-      redirect_to admin_campaign_path(@campaign)
+      factions = @campaign.factions.order(:name)
+      render Admin::Factions::IndexComponent.new(campaign: @campaign, factions: factions)
     end
 
     def show
@@ -41,7 +42,7 @@ module Admin
 
     def destroy
       @faction.destroy
-      redirect_to admin_campaign_path(@campaign), notice: "Faction deleted."
+      redirect_to admin_campaign_factions_path(@campaign), notice: "Faction deleted."
     end
 
     private

@@ -1,15 +1,25 @@
-<h1>Player Characters — <%= campaign.name %></h1>
-<p>
-  <%= link_to "New PC", new_admin_campaign_player_character_path(campaign), class: "btn" %>
-  <%= link_to "← Back to campaign", admin_campaign_path(campaign) %>
-</p>
-<table>
-  <thead>
-    <tr><th>Name</th><th>Role</th><th>Class</th><th>Level</th><th></th></tr>
-  </thead>
-  <tbody>
-    <% player_characters.each do |pc| %>
-      <%= render Admin::PlayerCharacters::RowComponent.new(campaign:, player_character: pc) %>
-    <% end %>
-  </tbody>
-</table>
+<div class="min-h-screen bg-slate-900 text-slate-100 px-4 py-12">
+  <div class="mx-auto max-w-3xl">
+    <%= render Admin::Campaigns::HeaderComponent.new(campaign: campaign) %>
+    <%= render Admin::Campaigns::TabsComponent.new(campaign: campaign, active: :player_characters) %>
+
+    <div class="mt-8">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold">Player Characters</h2>
+        <%= link_to "New PC",
+                    helpers.new_admin_campaign_player_character_path(campaign),
+                    class: "text-sm uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
+      </div>
+
+      <% if player_characters.any? %>
+        <ul class="mt-6 divide-y divide-slate-800">
+          <% player_characters.each do |pc| %>
+            <%= render Admin::PlayerCharacters::RowComponent.new(campaign: campaign, player_character: pc) %>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="mt-8 text-slate-400">No player characters yet. Create one to populate the party.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

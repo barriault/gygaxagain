@@ -3,8 +3,6 @@ constraints subdomain: "admin" do
     root to: redirect("/campaigns")
 
     resources :campaigns do
-      resource :chaos_factor, only: [ :update ], controller: "chaos_factors"
-
       resources :player_characters
 
       resources :factions do

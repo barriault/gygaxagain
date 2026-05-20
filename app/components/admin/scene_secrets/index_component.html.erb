@@ -1,15 +1,28 @@
-<h1>Scene Secrets — <%= scene.title %></h1>
-<p>
-  <%= link_to "New scene secret", new_admin_campaign_scene_scene_secret_path(campaign, scene), class: "btn" %>
-  <%= link_to "← Back to campaign", admin_campaign_path(campaign) %>
-</p>
-<table>
-  <thead>
-    <tr><th>Label</th><th>Content</th><th></th></tr>
-  </thead>
-  <tbody>
-    <% scene_secrets.each do |secret| %>
-      <%= render Admin::SceneSecrets::RowComponent.new(campaign:, scene:, scene_secret: secret) %>
-    <% end %>
-  </tbody>
-</table>
+<div class="min-h-screen bg-slate-900 text-slate-100 px-4 py-12">
+  <div class="mx-auto max-w-3xl">
+    <%= render Admin::Campaigns::HeaderComponent.new(campaign: campaign) %>
+    <%= render Admin::Campaigns::TabsComponent.new(campaign: campaign, active: :scenes) %>
+
+    <div class="mt-8">
+      <p class="text-xs uppercase tracking-widest text-slate-500">Secrets for scene</p>
+      <h1 class="mt-1 text-3xl font-bold tracking-tight"><%= scene.title %></h1>
+
+      <div class="mt-6 flex items-center justify-between">
+        <h2 class="text-xl font-semibold">Secrets</h2>
+        <%= link_to "New secret",
+                    helpers.new_admin_campaign_scene_scene_secret_path(campaign, scene),
+                    class: "text-sm uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
+      </div>
+
+      <% if scene_secrets.any? %>
+        <ul class="mt-6 divide-y divide-slate-800">
+          <% scene_secrets.each do |secret| %>
+            <%= render Admin::SceneSecrets::RowComponent.new(campaign: campaign, scene: scene, scene_secret: secret) %>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="mt-8 text-slate-400">No secrets yet. Create one to record hidden state about this scene.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

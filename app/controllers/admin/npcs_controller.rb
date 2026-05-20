@@ -4,7 +4,8 @@ module Admin
     before_action :load_npc, only: [ :show, :edit, :update, :destroy ]
 
     def index
-      redirect_to admin_campaign_path(@campaign)
+      npcs = @campaign.npcs.order(:name)
+      render Admin::Npcs::IndexComponent.new(campaign: @campaign, npcs: npcs)
     end
 
     def show
@@ -41,7 +42,7 @@ module Admin
 
     def destroy
       @npc.destroy
-      redirect_to admin_campaign_path(@campaign), notice: "NPC deleted."
+      redirect_to admin_campaign_npcs_path(@campaign), notice: "NPC deleted."
     end
 
     private

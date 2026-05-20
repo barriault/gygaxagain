@@ -1,7 +1,11 @@
 <div class="min-h-screen bg-slate-900 text-slate-100 px-4 py-12">
-  <div class="mx-auto max-w-xl">
-    <h1 class="text-3xl font-bold tracking-tight"><%= heading %></h1>
-    <p class="mt-1 text-sm text-slate-400">For faction: <%= faction.name %></p>
+  <div class="mx-auto max-w-3xl">
+    <%= render Admin::Campaigns::HeaderComponent.new(campaign: campaign) %>
+    <%= render Admin::Campaigns::TabsComponent.new(campaign: campaign, active: :factions) %>
+
+    <div class="mt-8 mx-auto max-w-xl">
+      <h1 class="text-3xl font-bold tracking-tight"><%= heading %></h1>
+      <p class="mt-1 text-sm text-slate-400">For faction: <%= faction.name %></p>
 
     <% if secret.errors.any? %>
       <div class="mt-6 rounded border border-rose-700 bg-rose-950/40 px-4 py-3 text-sm text-rose-200">
@@ -38,5 +42,6 @@
                     class: "text-sm text-slate-400 hover:text-slate-200" %>
       </div>
     <% end %>
+    </div>
   </div>
 </div>

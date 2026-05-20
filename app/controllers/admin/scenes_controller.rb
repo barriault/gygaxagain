@@ -4,7 +4,8 @@ module Admin
     before_action :load_scene, only: [ :edit, :update, :destroy, :move_up, :move_down ]
 
     def index
-      redirect_to admin_campaign_path(@campaign)
+      scenes = @campaign.scenes.order(:position)
+      render Admin::Scenes::IndexComponent.new(campaign: @campaign, scenes: scenes)
     end
 
     def new
@@ -15,7 +16,7 @@ module Admin
     def create
       @scene = @campaign.scenes.build(scene_params)
       if @scene.save
-        redirect_to admin_campaign_path(@campaign), notice: "Scene created."
+        redirect_to admin_campaign_scenes_path(@campaign), notice: "Scene created."
       else
         render Admin::Scenes::FormComponent.new(campaign: @campaign, scene: @scene),
                status: :unprocessable_entity
@@ -28,7 +29,7 @@ module Admin
 
     def update
       if @scene.update(scene_params)
-        redirect_to admin_campaign_path(@campaign), notice: "Scene updated."
+        redirect_to admin_campaign_scenes_path(@campaign), notice: "Scene updated."
       else
         render Admin::Scenes::FormComponent.new(campaign: @campaign, scene: @scene),
                status: :unprocessable_entity
@@ -37,17 +38,17 @@ module Admin
 
     def destroy
       @scene.destroy
-      redirect_to admin_campaign_path(@campaign), notice: "Scene deleted."
+      redirect_to admin_campaign_scenes_path(@campaign), notice: "Scene deleted."
     end
 
     def move_up
       @scene.move_higher
-      redirect_to admin_campaign_path(@campaign)
+      redirect_to admin_campaign_scenes_path(@campaign)
     end
 
     def move_down
       @scene.move_lower
-      redirect_to admin_campaign_path(@campaign)
+      redirect_to admin_campaign_scenes_path(@campaign)
     end
 
     private

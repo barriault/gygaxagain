@@ -1,0 +1,25 @@
+<div class="border border-slate-700 rounded-lg bg-slate-800 overflow-hidden">
+  <div class="bg-slate-900 px-4 py-2 text-xs uppercase tracking-widest text-slate-400 border-b border-slate-700">
+    Campaign
+  </div>
+  <div class="px-6 py-5">
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex-1 min-w-0">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-100"><%= campaign.name %></h1>
+        <% if campaign.description.present? %>
+          <p class="mt-2 text-slate-300"><%= campaign.description %></p>
+        <% end %>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <%= link_to "Edit",
+                    helpers.edit_admin_campaign_path(campaign),
+                    class: "rounded bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-900 hover:bg-white" %>
+        <%= button_to "Delete",
+                      helpers.admin_campaign_path(campaign),
+                      method: :delete,
+                      data: { turbo_confirm: "Delete '#{campaign.name}'? This cannot be undone." },
+                      class: "rounded bg-rose-700 px-3 py-1 text-sm font-semibold text-white hover:bg-rose-600" %>
+      </div>
+    </div>
+  </div>
+</div>

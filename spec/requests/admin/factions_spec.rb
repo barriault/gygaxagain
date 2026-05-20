@@ -105,12 +105,12 @@ RSpec.describe "Admin::Factions", type: :request do
 
     before { sign_in user }
 
-    it "deletes the faction and redirects to the campaign show page" do
+    it "deletes the faction and redirects to the factions index" do
       expect {
         delete "/campaigns/#{campaign.id}/factions/#{faction.id}"
       }.to change { campaign.factions.count }.by(-1)
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/factions")
     end
   end
 
@@ -129,10 +129,12 @@ RSpec.describe "Admin::Factions", type: :request do
   describe "GET /campaigns/:campaign_id/factions (index)" do
     before { sign_in user }
 
-    it "redirects to the campaign show page" do
+    it "renders the factions index page" do
       get "/campaigns/#{campaign.id}/factions"
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Factions")
+      expect(response.body).to include(campaign.name)
     end
   end
 end
