@@ -1,47 +1,46 @@
 <div class="min-h-screen bg-slate-900 text-slate-100 px-4 py-12">
   <div class="mx-auto max-w-3xl">
-    <div class="mb-2">
-      <%= link_to "← Back to campaign",
-                  helpers.admin_campaign_path(campaign),
-                  class: "text-xs uppercase tracking-widest text-slate-400 hover:text-slate-200" %>
-    </div>
+    <%= render Admin::Campaigns::HeaderComponent.new(campaign: campaign) %>
+    <%= render Admin::Campaigns::TabsComponent.new(campaign: campaign, active: :npcs) %>
 
-    <h1 class="text-3xl font-bold tracking-tight"><%= npc.name %></h1>
-    <% if npc.location.present? %>
-      <p class="mt-1 text-xs uppercase tracking-widest text-slate-500"><%= npc.location %></p>
-    <% end %>
-    <% if npc.public_description.present? %>
-      <p class="mt-3 text-slate-300"><%= npc.public_description %></p>
-    <% end %>
+    <div class="mt-8">
+      <h1 class="text-3xl font-bold tracking-tight"><%= npc.name %></h1>
+      <% if npc.location.present? %>
+        <p class="mt-1 text-xs uppercase tracking-widest text-slate-500"><%= npc.location %></p>
+      <% end %>
+      <% if npc.public_description.present? %>
+        <p class="mt-3 text-slate-300"><%= npc.public_description %></p>
+      <% end %>
 
-    <div class="mt-6 flex items-center gap-3">
-      <%= link_to "Edit NPC",
-                  helpers.edit_admin_campaign_npc_path(campaign, npc),
-                  class: "rounded bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-900 hover:bg-white" %>
-      <%= button_to "Delete NPC",
-                    helpers.admin_campaign_npc_path(campaign, npc),
-                    method: :delete,
-                    data: { turbo_confirm: "Delete '#{npc.name}'? This cannot be undone." },
-                    class: "rounded bg-rose-700 px-3 py-1 text-sm font-semibold text-white hover:bg-rose-600" %>
-    </div>
-
-    <div class="mt-10">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xl font-semibold">Secrets</h2>
-        <%= link_to "New secret",
-                    helpers.new_admin_campaign_npc_npc_secret_path(campaign, npc),
-                    class: "text-sm uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
+      <div class="mt-6 flex items-center gap-3">
+        <%= link_to "Edit NPC",
+                    helpers.edit_admin_campaign_npc_path(campaign, npc),
+                    class: "rounded bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-900 hover:bg-white" %>
+        <%= button_to "Delete NPC",
+                      helpers.admin_campaign_npc_path(campaign, npc),
+                      method: :delete,
+                      data: { turbo_confirm: "Delete '#{npc.name}'? This cannot be undone." },
+                      class: "rounded bg-rose-700 px-3 py-1 text-sm font-semibold text-white hover:bg-rose-600" %>
       </div>
 
-      <% if secrets.any? %>
-        <ul class="mt-6 divide-y divide-slate-800">
-          <% secrets.each do |secret| %>
-            <%= render Admin::NpcSecrets::RowComponent.new(campaign: campaign, npc: npc, secret: secret) %>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="mt-8 text-slate-400">No secrets yet. Create one to record hidden state about this NPC.</p>
-      <% end %>
+      <div class="mt-10">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Secrets</h2>
+          <%= link_to "New secret",
+                      helpers.new_admin_campaign_npc_npc_secret_path(campaign, npc),
+                      class: "text-sm uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
+        </div>
+
+        <% if secrets.any? %>
+          <ul class="mt-6 divide-y divide-slate-800">
+            <% secrets.each do |secret| %>
+              <%= render Admin::NpcSecrets::RowComponent.new(campaign: campaign, npc: npc, secret: secret) %>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="mt-8 text-slate-400">No secrets yet. Create one to record hidden state about this NPC.</p>
+        <% end %>
+      </div>
     </div>
   </div>
 </div>

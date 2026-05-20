@@ -38,9 +38,15 @@ RSpec.describe Admin::Npcs::ShowComponent, type: :component do
     expect(page).to have_link("Allegiance", href: admin_campaign_npc_npc_secret_path(campaign, npc, secret_b))
   end
 
-  it "renders a back link to the campaign" do
+  it "renders the campaign header" do
     render_inline(described_class.new(campaign: campaign, npc: npc))
 
-    expect(page).to have_link("← Back to campaign", href: admin_campaign_path(campaign))
+    expect(page).to have_link("Edit", href: edit_admin_campaign_path(campaign))
+  end
+
+  it "renders the tabs with NPCs active" do
+    render_inline(described_class.new(campaign: campaign, npc: npc))
+
+    expect(page).to have_css("a.border-slate-100", text: "NPCs")
   end
 end
