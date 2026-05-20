@@ -15,11 +15,17 @@ RSpec.describe Admin::NpcSecrets::ShowComponent, type: :component do
     expect(page).to have_text("Old Mara")
   end
 
-  it "renders Edit, Delete, and Back affordances" do
+  it "renders Edit and Delete affordances" do
     render_inline(described_class.new(campaign: campaign, npc: npc, secret: secret))
 
     expect(page).to have_link("Edit", href: edit_admin_campaign_npc_npc_secret_path(campaign, npc, secret))
     expect(page).to have_button("Delete")
-    expect(page).to have_link("← Back to #{npc.name}", href: admin_campaign_npc_path(campaign, npc))
+  end
+
+  it "renders the campaign header and tabs with NPCs active" do
+    render_inline(described_class.new(campaign: campaign, npc: npc, secret: secret))
+
+    expect(page).to have_link("Edit", href: edit_admin_campaign_path(campaign))
+    expect(page).to have_css("a.border-slate-100", text: "NPCs")
   end
 end
