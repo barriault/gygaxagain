@@ -37,7 +37,7 @@ RSpec.describe "Admin::Scenes", type: :request do
              params: { scene: { title: "Tavern at Dusk", summary: "Rainy, quiet." } }
       }.to change { campaign.scenes.count }.by(1)
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/scenes")
       follow_redirect!
       expect(response.body).to include("Tavern at Dusk")
     end

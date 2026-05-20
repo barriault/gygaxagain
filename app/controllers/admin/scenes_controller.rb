@@ -16,7 +16,7 @@ module Admin
     def create
       @scene = @campaign.scenes.build(scene_params)
       if @scene.save
-        redirect_to admin_campaign_path(@campaign), notice: "Scene created."
+        redirect_to admin_campaign_scenes_path(@campaign), notice: "Scene created."
       else
         render Admin::Scenes::FormComponent.new(campaign: @campaign, scene: @scene),
                status: :unprocessable_entity
