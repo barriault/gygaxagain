@@ -1,11 +1,25 @@
-<tr>
-  <td><%= link_to pc.name, admin_campaign_player_character_path(campaign, pc) %></td>
-  <td><%= pc.role %></td>
-  <td><%= pc.class_name %></td>
-  <td><%= pc.level %></td>
-  <td>
-    <%= link_to "Edit", edit_admin_campaign_player_character_path(campaign, pc) %>
-    <%= button_to "Delete", admin_campaign_player_character_path(campaign, pc), method: :delete,
-                  data: { turbo_confirm: "Remove #{pc.name}?" } %>
-  </td>
-</tr>
+<li class="py-4 flex items-start justify-between gap-4">
+  <div class="flex-1 min-w-0">
+    <p class="text-lg font-semibold">
+      <%= link_to pc.name,
+                  helpers.admin_campaign_player_character_path(campaign, pc),
+                  class: "hover:text-white" %>
+    </p>
+    <p class="mt-1 text-xs uppercase tracking-widest text-slate-500">
+      <%= [ pc.role, pc.class_name, "Level #{pc.level}" ].compact.reject(&:blank?).join(" · ") %>
+    </p>
+    <% if pc.pronouns.present? %>
+      <p class="mt-1 text-sm text-slate-400"><%= pc.pronouns %></p>
+    <% end %>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <%= link_to "Edit",
+                helpers.edit_admin_campaign_player_character_path(campaign, pc),
+                class: "text-sm text-slate-300 hover:text-slate-100" %>
+    <%= button_to "Delete",
+                  helpers.admin_campaign_player_character_path(campaign, pc),
+                  method: :delete,
+                  data: { turbo_confirm: "Remove #{pc.name}?" },
+                  class: "text-sm text-rose-400 hover:text-rose-200" %>
+  </div>
+</li>
