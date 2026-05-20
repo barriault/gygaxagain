@@ -29,7 +29,7 @@ module Admin
 
     def update
       if @scene.update(scene_params)
-        redirect_to admin_campaign_path(@campaign), notice: "Scene updated."
+        redirect_to admin_campaign_scenes_path(@campaign), notice: "Scene updated."
       else
         render Admin::Scenes::FormComponent.new(campaign: @campaign, scene: @scene),
                status: :unprocessable_entity
@@ -38,17 +38,17 @@ module Admin
 
     def destroy
       @scene.destroy
-      redirect_to admin_campaign_path(@campaign), notice: "Scene deleted."
+      redirect_to admin_campaign_scenes_path(@campaign), notice: "Scene deleted."
     end
 
     def move_up
       @scene.move_higher
-      redirect_to admin_campaign_path(@campaign)
+      redirect_to admin_campaign_scenes_path(@campaign)
     end
 
     def move_down
       @scene.move_lower
-      redirect_to admin_campaign_path(@campaign)
+      redirect_to admin_campaign_scenes_path(@campaign)
     end
 
     private

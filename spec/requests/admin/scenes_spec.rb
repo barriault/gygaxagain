@@ -74,7 +74,7 @@ RSpec.describe "Admin::Scenes", type: :request do
       patch "/campaigns/#{campaign.id}/scenes/#{scene.id}",
             params: { scene: { title: "New", summary: "Updated" } }
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/scenes")
       expect(scene.reload.title).to eq("New")
       expect(scene.reload.summary).to eq("Updated")
     end
@@ -108,7 +108,7 @@ RSpec.describe "Admin::Scenes", type: :request do
         delete "/campaigns/#{campaign.id}/scenes/#{scene.id}"
       }.to change { campaign.scenes.count }.by(-1)
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/scenes")
     end
   end
 
@@ -121,7 +121,7 @@ RSpec.describe "Admin::Scenes", type: :request do
     it "move_up swaps positions and redirects" do
       post "/campaigns/#{campaign.id}/scenes/#{second_scene.id}/move_up"
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/scenes")
       expect(first_scene.reload.position).to eq(2)
       expect(second_scene.reload.position).to eq(1)
     end
@@ -129,7 +129,7 @@ RSpec.describe "Admin::Scenes", type: :request do
     it "move_down swaps positions and redirects" do
       post "/campaigns/#{campaign.id}/scenes/#{first_scene.id}/move_down"
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/scenes")
       expect(first_scene.reload.position).to eq(2)
       expect(second_scene.reload.position).to eq(1)
     end
@@ -138,7 +138,7 @@ RSpec.describe "Admin::Scenes", type: :request do
       original_position = first_scene.position
       post "/campaigns/#{campaign.id}/scenes/#{first_scene.id}/move_up"
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/scenes")
       expect(first_scene.reload.position).to eq(original_position)
     end
   end
