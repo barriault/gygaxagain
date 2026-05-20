@@ -1,0 +1,20 @@
+<div class="min-h-screen bg-slate-900 text-slate-100 px-4 py-12">
+  <div class="mx-auto max-w-3xl">
+    <div class="mb-2">
+      <%= link_to "← Back to #{npc.name}",
+                  helpers.admin_campaign_npc_path(campaign, npc),
+                  class: "text-xs uppercase tracking-widest text-slate-400 hover:text-slate-200" %>
+    </div>
+
+    <h1 class="text-3xl font-bold tracking-tight"><%= secret.label %></h1>
+    <p class="mt-1 text-sm text-slate-400">Secret of NPC <%= npc.name %></p>
+
+    <pre class="mt-6 whitespace-pre-wrap rounded bg-slate-800 p-4 text-sm text-slate-100"><%= secret.content %></pre>
+
+    <div class="mt-6 flex items-center gap-3">
+      <%= link_to "Edit",
+                  helpers.edit_admin_campaign_npc_npc_secret_path(campaign, npc, secret),
+                  class: "rounded bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-900 hover:bg-white" %>
+    </div>
+  </div>
+</div>
