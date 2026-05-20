@@ -35,5 +35,7 @@
         <p class="mt-8 text-slate-400">No scenes yet. Create one to start playing.</p>
       <% end %>
     </div>
+
+    <%= render Admin::Factions::IndexComponent.new(campaign: campaign, factions: campaign.factions.order(:name)) %>
   </div>
 </div>

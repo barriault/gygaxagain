@@ -65,4 +65,12 @@ RSpec.describe Admin::Campaigns::ShowComponent, type: :component do
       expect(page).not_to have_text(/no scenes yet/i)
     end
   end
+
+  it "renders the embedded Factions section" do
+    create(:faction, campaign: campaign, name: "Crimson Hand")
+    render_inline(described_class.new(campaign: campaign))
+
+    expect(page).to have_text("Factions")
+    expect(page).to have_link("Crimson Hand")
+  end
 end
