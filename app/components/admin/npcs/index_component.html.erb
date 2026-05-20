@@ -1,0 +1,18 @@
+<div class="mt-10">
+  <div class="flex items-center justify-between">
+    <h2 class="text-xl font-semibold">NPCs</h2>
+    <%= link_to "New NPC",
+                helpers.new_admin_campaign_npc_path(campaign),
+                class: "text-sm uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
+  </div>
+
+  <% if npcs.any? %>
+    <ul class="mt-6 divide-y divide-slate-800">
+      <% npcs.each do |npc| %>
+        <%= render Admin::Npcs::RowComponent.new(campaign: campaign, npc: npc) %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-8 text-slate-400">No NPCs yet. Create one to start populating the campaign.</p>
+  <% end %>
+</div>
