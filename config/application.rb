@@ -62,5 +62,11 @@ module Gygaxagain
     # protection. Without this, MC uses ActionController::Base and the
     # dashboard becomes publicly accessible.
     config.mission_control.jobs.base_controller_class = "Admin::ApplicationController"
+
+    # Disable Mission Control's built-in HTTP Basic Auth — we rely entirely on
+    # Devise (via Admin::ApplicationController) for authentication. Leaving the
+    # default (enabled) causes a 401 because no Basic Auth credentials are
+    # configured in Rails encrypted credentials.
+    config.mission_control.jobs.http_basic_auth_enabled = false
   end
 end
