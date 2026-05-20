@@ -7,6 +7,14 @@ constraints subdomain: "admin" do
 
       resources :player_characters
 
+      resources :factions do
+        resources :faction_secrets, except: [ :index ]
+      end
+
+      resources :npcs do
+        resources :npc_secrets, except: [ :index ]
+      end
+
       resources :scenes do
         resource :audit, only: [ :show ], controller: "scene_audits"
         resources :scene_secrets
