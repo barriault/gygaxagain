@@ -146,10 +146,12 @@ RSpec.describe "Admin::Scenes", type: :request do
   describe "GET /campaigns/:campaign_id/scenes (index)" do
     before { sign_in user }
 
-    it "redirects to the campaign show page" do
+    it "renders the scenes index page" do
       get "/campaigns/#{campaign.id}/scenes"
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Scenes")
+      expect(response.body).to include(campaign.name)
     end
   end
 

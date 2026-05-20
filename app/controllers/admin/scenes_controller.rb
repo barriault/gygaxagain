@@ -4,7 +4,8 @@ module Admin
     before_action :load_scene, only: [ :edit, :update, :destroy, :move_up, :move_down ]
 
     def index
-      redirect_to admin_campaign_path(@campaign)
+      scenes = @campaign.scenes.order(:position)
+      render Admin::Scenes::IndexComponent.new(campaign: @campaign, scenes: scenes)
     end
 
     def new
