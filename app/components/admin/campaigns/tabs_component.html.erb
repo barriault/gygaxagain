@@ -3,12 +3,10 @@
     <% if tab[:active?] %>
       <a href="<%= tab[:href] %>"
          class="py-3 text-sm font-semibold text-slate-100 border-b-2 border-slate-100 -mb-px"
-         aria-current="page"
-      ><%= tab[:label] %> <span class="text-slate-500 font-normal"><%= tab[:count] %></span></a>
+         aria-current="page"><%= tab[:label] %> <span class="text-slate-500 font-normal"><%= tab[:count] %></span></a>
     <% else %>
       <a href="<%= tab[:href] %>"
-         class="py-3 text-sm font-medium text-slate-400 hover:text-slate-200"
-      ><%= tab[:label] %> <span class="text-slate-600 font-normal"><%= tab[:count] %></span></a>
+         class="py-3 text-sm font-medium text-slate-400 hover:text-slate-200"><%= tab[:label] %> <span class="text-slate-600 font-normal"><%= tab[:count] %></span></a>
     <% end %>
   <% end %>
 </div>
