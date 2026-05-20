@@ -27,5 +27,7 @@ constraints subdomain: "admin" do
     namespace :diagnostics do
       resource :llm, only: [ :show, :create ], controller: "llm"
     end
+
+    mount MissionControl::Jobs::Engine, at: "/jobs"
   end
 end
