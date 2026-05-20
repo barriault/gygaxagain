@@ -37,9 +37,15 @@ RSpec.describe Admin::Factions::ShowComponent, type: :component do
     expect(page).to have_link("True identity", href: admin_campaign_faction_faction_secret_path(campaign, faction, secret_b))
   end
 
-  it "renders a back link to the campaign" do
+  it "renders the campaign header" do
     render_inline(described_class.new(campaign: campaign, faction: faction))
 
-    expect(page).to have_link("← Back to campaign", href: admin_campaign_path(campaign))
+    expect(page).to have_link("Edit", href: edit_admin_campaign_path(campaign))
+  end
+
+  it "renders the tabs with Factions active" do
+    render_inline(described_class.new(campaign: campaign, faction: faction))
+
+    expect(page).to have_css("a.border-slate-100", text: "Factions")
   end
 end
