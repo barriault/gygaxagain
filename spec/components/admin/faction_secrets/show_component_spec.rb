@@ -19,6 +19,6 @@ RSpec.describe Admin::FactionSecrets::ShowComponent, type: :component do
     render_inline(described_class.new(campaign: campaign, faction: faction, secret: secret))
 
     expect(page).to have_link("Edit", href: edit_admin_campaign_faction_faction_secret_path(campaign, faction, secret))
-    expect(page).to have_link("Back to #{faction.name}", href: admin_campaign_faction_path(campaign, faction))
+    expect(page).to have_link("← Back to #{faction.name}", href: admin_campaign_faction_path(campaign, faction))
   end
 end

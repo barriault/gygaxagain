@@ -40,6 +40,6 @@ RSpec.describe Admin::Factions::ShowComponent, type: :component do
   it "renders a back link to the campaign" do
     render_inline(described_class.new(campaign: campaign, faction: faction))
 
-    expect(page).to have_link("Back to campaign", href: admin_campaign_path(campaign))
+    expect(page).to have_link("← Back to campaign", href: admin_campaign_path(campaign))
   end
 end
