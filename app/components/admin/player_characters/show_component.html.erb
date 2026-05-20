@@ -1,15 +1,34 @@
-<h1><%= pc.name %></h1>
-<p>
-  <strong>Role:</strong> <%= pc.role %><br>
-  <strong>Class:</strong> <%= pc.class_name %><br>
-  <strong>Level:</strong> <%= pc.level %><br>
-  <strong>Pronouns:</strong> <%= pc.pronouns %><br>
-</p>
-<% if pc.notes.present? %>
-  <h2>Notes (DM-only)</h2>
-  <pre><%= pc.notes %></pre>
-<% end %>
-<p>
-  <%= link_to "Edit", edit_admin_campaign_player_character_path(campaign, pc) %>
-  <%= link_to "← All PCs", admin_campaign_player_characters_path(campaign) %>
-</p>
+<div class="min-h-screen bg-slate-900 text-slate-100 px-4 py-12">
+  <div class="mx-auto max-w-3xl">
+    <%= render Admin::Campaigns::HeaderComponent.new(campaign: campaign) %>
+    <%= render Admin::Campaigns::TabsComponent.new(campaign: campaign, active: :player_characters) %>
+
+    <div class="mt-8">
+      <h1 class="text-3xl font-bold tracking-tight"><%= pc.name %></h1>
+      <p class="mt-1 text-xs uppercase tracking-widest text-slate-500">
+        <%= [ pc.role, pc.class_name, "Level #{pc.level}" ].compact.reject(&:blank?).join(" · ") %>
+      </p>
+      <% if pc.pronouns.present? %>
+        <p class="mt-1 text-sm text-slate-400"><%= pc.pronouns %></p>
+      <% end %>
+
+      <% if pc.notes.present? %>
+        <div class="mt-6">
+          <h2 class="text-sm uppercase tracking-widest text-slate-400">Notes (DM-only)</h2>
+          <pre class="mt-2 whitespace-pre-wrap rounded bg-slate-800 p-4 text-sm text-slate-100"><%= pc.notes %></pre>
+        </div>
+      <% end %>
+
+      <div class="mt-6 flex items-center gap-3">
+        <%= link_to "Edit",
+                    helpers.edit_admin_campaign_player_character_path(campaign, pc),
+                    class: "rounded bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-900 hover:bg-white" %>
+        <%= button_to "Delete",
+                      helpers.admin_campaign_player_character_path(campaign, pc),
+                      method: :delete,
+                      data: { turbo_confirm: "Remove #{pc.name}?" },
+                      class: "rounded bg-rose-700 px-3 py-1 text-sm font-semibold text-white hover:bg-rose-600" %>
+      </div>
+    </div>
+  </div>
+</div>
