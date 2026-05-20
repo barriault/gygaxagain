@@ -21,7 +21,7 @@ RSpec.describe "Admin::Jobs", type: :request do
         get "/jobs"
 
         expect(response).to have_http_status(:found)
-        expect(response.location).to include("gygaxagain.com/users/sign_in")
+        expect(response.location).to start_with("http://gygaxagain.com/users/sign_in")
       end
     end
   end
