@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Play::Scenes::InputDockComponent, type: :component do
   let(:user) { create(:user) }
-  let(:campaign) { create(:campaign, user: user, chaos_factor: 5) }
+  let(:campaign) { create(:campaign, user: user) }
   let(:scene)    { create(:scene, campaign: campaign) }
 
   it "renders the dice form" do

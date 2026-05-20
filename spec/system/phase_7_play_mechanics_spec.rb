@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Phase 7: dice play mechanics", type: :system, js: true do
   let(:password) { "correct horse battery staple" }
   let(:user) { create(:user, password: password, password_confirmation: password) }
-  let!(:campaign) { create(:campaign, user: user, name: "Curse", chaos_factor: 5) }
+  let!(:campaign) { create(:campaign, user: user, name: "Curse") }
   let!(:scene)    { create(:scene, campaign: campaign, title: "Tavern at Dusk", summary: "Rainy.") }
 
   # lvh.me always resolves to 127.0.0.1 and supports arbitrary subdomains, so
