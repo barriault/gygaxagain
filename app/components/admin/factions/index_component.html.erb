@@ -1,0 +1,18 @@
+<div class="mt-10">
+  <div class="flex items-center justify-between">
+    <h2 class="text-xl font-semibold">Factions</h2>
+    <%= link_to "New faction",
+                helpers.new_admin_campaign_faction_path(campaign),
+                class: "text-sm uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
+  </div>
+
+  <% if factions.any? %>
+    <ul class="mt-6 divide-y divide-slate-800">
+      <% factions.each do |faction| %>
+        <%= render Admin::Factions::RowComponent.new(campaign: campaign, faction: faction) %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-8 text-slate-400">No factions yet. Create one to start populating the campaign.</p>
+  <% end %>
+</div>
