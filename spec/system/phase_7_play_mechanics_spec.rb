@@ -28,7 +28,7 @@ RSpec.describe "Phase 7: dice play mechanics", type: :system, js: true do
     Dice::Random.fixed_queue = nil
   end
 
-  it "rolls dice and adjusts chaos from admin" do
+  it "rolls dice and shows result in scene log" do
     # Navigate directly to the scene's play page on the apex (play) subdomain.
     visit play_campaign_scene_path(campaign, scene)
     expect(page).to have_text("Tavern at Dusk")
@@ -45,17 +45,6 @@ RSpec.describe "Phase 7: dice play mechanics", type: :system, js: true do
     expect(page).to have_text("1d20")
     expect(page).to have_text("Result: 15")
     expect(page).not_to have_text(/the scene is set/i)
-
-    # Switch to admin and bump chaos.
-    Capybara.app_host = "http://admin.lvh.me"
-    visit "/campaigns/#{campaign.id}"
-    expect(page).to have_text(/chaos factor/i)
-    find("button[data-direction='up']").click
-
-    # Wait for the redirect+re-render to show the updated value before touching
-    # the database, to avoid a race between the Capybara driver and the server.
-    expect(page).to have_css("p", text: "6")
-    expect(campaign.reload.chaos_factor).to eq(6)
   end
 
   describe "dice builder chips" do

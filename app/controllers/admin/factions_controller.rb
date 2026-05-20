@@ -42,7 +42,7 @@ module Admin
 
     def destroy
       @faction.destroy
-      redirect_to admin_campaign_path(@campaign), notice: "Faction deleted."
+      redirect_to admin_campaign_factions_path(@campaign), notice: "Faction deleted."
     end
 
     private

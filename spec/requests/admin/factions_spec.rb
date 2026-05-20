@@ -105,12 +105,12 @@ RSpec.describe "Admin::Factions", type: :request do
 
     before { sign_in user }
 
-    it "deletes the faction and redirects to the campaign show page" do
+    it "deletes the faction and redirects to the factions index" do
       expect {
         delete "/campaigns/#{campaign.id}/factions/#{faction.id}"
       }.to change { campaign.factions.count }.by(-1)
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/factions")
     end
   end
 

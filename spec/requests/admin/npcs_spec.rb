@@ -105,12 +105,12 @@ RSpec.describe "Admin::Npcs", type: :request do
 
     before { sign_in user }
 
-    it "deletes the NPC and redirects to the campaign show page" do
+    it "deletes the NPC and redirects to the NPCs index" do
       expect {
         delete "/campaigns/#{campaign.id}/npcs/#{npc.id}"
       }.to change { campaign.npcs.count }.by(-1)
 
-      expect(response).to redirect_to("/campaigns/#{campaign.id}")
+      expect(response).to redirect_to("/campaigns/#{campaign.id}/npcs")
     end
   end
 

@@ -42,7 +42,7 @@ module Admin
 
     def destroy
       @npc.destroy
-      redirect_to admin_campaign_path(@campaign), notice: "NPC deleted."
+      redirect_to admin_campaign_npcs_path(@campaign), notice: "NPC deleted."
     end
 
     private
