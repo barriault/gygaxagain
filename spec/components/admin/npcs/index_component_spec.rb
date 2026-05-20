@@ -27,4 +27,16 @@ RSpec.describe Admin::Npcs::IndexComponent, type: :component do
     expect(page).to have_link("Old Mara")
     expect(page).to have_link("Jorath")
   end
+
+  it "renders the campaign header" do
+    render_inline(described_class.new(campaign: campaign, npcs: campaign.npcs))
+
+    expect(page).to have_link("Edit", href: edit_admin_campaign_path(campaign))
+  end
+
+  it "renders the tabs with NPCs active" do
+    render_inline(described_class.new(campaign: campaign, npcs: campaign.npcs))
+
+    expect(page).to have_css("a.border-slate-100", text: "NPCs")
+  end
 end
