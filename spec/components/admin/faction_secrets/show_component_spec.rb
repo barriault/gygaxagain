@@ -15,11 +15,17 @@ RSpec.describe Admin::FactionSecrets::ShowComponent, type: :component do
     expect(page).to have_text("Crimson Hand")
   end
 
-  it "renders Edit, Delete, and Back affordances" do
+  it "renders Edit and Delete affordances" do
     render_inline(described_class.new(campaign: campaign, faction: faction, secret: secret))
 
     expect(page).to have_link("Edit", href: edit_admin_campaign_faction_faction_secret_path(campaign, faction, secret))
     expect(page).to have_button("Delete")
-    expect(page).to have_link("← Back to #{faction.name}", href: admin_campaign_faction_path(campaign, faction))
+  end
+
+  it "renders the campaign header and tabs with Factions active" do
+    render_inline(described_class.new(campaign: campaign, faction: faction, secret: secret))
+
+    expect(page).to have_link("Edit", href: edit_admin_campaign_path(campaign))
+    expect(page).to have_css("a.border-slate-100", text: "Factions")
   end
 end
