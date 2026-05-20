@@ -1,18 +1,25 @@
-<div class="mt-10">
-  <div class="flex items-center justify-between">
-    <h2 class="text-xl font-semibold">Factions</h2>
-    <%= link_to "New faction",
-                helpers.new_admin_campaign_faction_path(campaign),
-                class: "text-sm uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
-  </div>
+<div class="min-h-screen bg-slate-900 text-slate-100 px-4 py-12">
+  <div class="mx-auto max-w-3xl">
+    <%= render Admin::Campaigns::HeaderComponent.new(campaign: campaign) %>
+    <%= render Admin::Campaigns::TabsComponent.new(campaign: campaign, active: :factions) %>
 
-  <% if factions.any? %>
-    <ul class="mt-6 divide-y divide-slate-800">
-      <% factions.each do |faction| %>
-        <%= render Admin::Factions::RowComponent.new(campaign: campaign, faction: faction) %>
+    <div class="mt-8">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold">Factions</h2>
+        <%= link_to "New faction",
+                    helpers.new_admin_campaign_faction_path(campaign),
+                    class: "text-sm uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
+      </div>
+
+      <% if factions.any? %>
+        <ul class="mt-6 divide-y divide-slate-800">
+          <% factions.each do |faction| %>
+            <%= render Admin::Factions::RowComponent.new(campaign: campaign, faction: faction) %>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="mt-8 text-slate-400">No factions yet. Create one to start populating the campaign.</p>
       <% end %>
-    </ul>
-  <% else %>
-    <p class="mt-8 text-slate-400">No factions yet. Create one to start populating the campaign.</p>
-  <% end %>
+    </div>
+  </div>
 </div>

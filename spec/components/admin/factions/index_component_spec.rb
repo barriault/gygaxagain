@@ -27,4 +27,16 @@ RSpec.describe Admin::Factions::IndexComponent, type: :component do
     expect(page).to have_link("Crimson Hand")
     expect(page).to have_link("Iron Crown")
   end
+
+  it "renders the campaign header" do
+    render_inline(described_class.new(campaign: campaign, factions: campaign.factions))
+
+    expect(page).to have_link("Edit", href: edit_admin_campaign_path(campaign))
+  end
+
+  it "renders the tabs with Factions active" do
+    render_inline(described_class.new(campaign: campaign, factions: campaign.factions))
+
+    expect(page).to have_css("a.border-slate-100", text: "Factions")
+  end
 end
