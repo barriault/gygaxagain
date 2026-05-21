@@ -61,7 +61,27 @@ RSpec.describe NarrationSyncHelpers do
     it "raises with nil status when no narration event exists" do
       expect {
         wait_for_latest_narration_complete!(scene: scene, timeout: 0.2)
-      }.to raise_error(/last status=nil/)
+      }.to raise_error(/timed out after 0\.2s.*last status=nil/m)
+    end
+
+    it "polls multiple times and picks up a mid-flight transition to complete" do
+      event = create(:event, scene: scene, kind: "narration",
+                     payload: { "text" => "...", "status" => "streaming" })
+
+      sleep_calls = 0
+      allow(self).to receive(:sleep) do |_duration|
+        sleep_calls += 1
+        # Flip the row to complete on the third poll iteration.
+        if sleep_calls == 3
+          event.update!(payload: event.payload.merge("status" => "complete"))
+        end
+      end
+
+      result = wait_for_latest_narration_complete!(scene: scene, timeout: 5)
+
+      expect(result).to eq(event.reload)
+      expect(result.payload["status"]).to eq("complete")
+      expect(sleep_calls).to be >= 3
     end
   end
 end

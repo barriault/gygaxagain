@@ -7,6 +7,7 @@
 # broadcast reached the browser.
 module NarrationSyncHelpers
   TERMINAL_NARRATION_STATUSES = %w[complete errored].freeze
+  POLL_INTERVAL               = 0.05
 
   # Block until the scene's most recent narration event reaches a terminal
   # status ("complete" or "errored"). Returns the reloaded event. Raises on
@@ -27,7 +28,7 @@ module NarrationSyncHelpers
               "last status=#{last_status.inspect} for scene #{scene.id}"
       end
 
-      sleep 0.05
+      sleep POLL_INTERVAL
     end
   end
 end
