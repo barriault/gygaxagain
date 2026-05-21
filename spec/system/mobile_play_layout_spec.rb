@@ -98,4 +98,36 @@ RSpec.describe "Mobile play layout", type: :system, js: true do
       end
     end
   end
+
+  describe "app nav at 375x667" do
+    it "hides Admin and Sign out links by default and shows a ☰ toggle" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        expect(page).to have_selector("nav button[aria-label='Menu']")
+        expect(page).to have_selector("nav [data-app-nav-target='panel'][data-open='false']", visible: :all)
+      end
+    end
+
+    it "opens and closes when the ☰ button is clicked" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        find("nav button[aria-label='Menu']").click
+        expect(page).to have_selector("nav [data-app-nav-target='panel'][data-open='true']", wait: 2)
+
+        find("nav button[aria-label='Menu']").click
+        expect(page).to have_selector("nav [data-app-nav-target='panel'][data-open='false']", visible: :all, wait: 2)
+      end
+    end
+
+    it "closes on Escape" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        find("nav button[aria-label='Menu']").click
+        expect(page).to have_selector("nav [data-app-nav-target='panel'][data-open='true']")
+
+        find("body").send_keys(:escape)
+        expect(page).to have_selector("nav [data-app-nav-target='panel'][data-open='false']", visible: :all, wait: 2)
+      end
+    end
+  end
 end

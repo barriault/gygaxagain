@@ -1,5 +1,6 @@
 import "@hotwired/turbo-rails"
 import { Application } from "@hotwired/stimulus"
+import AppNavController from "./controllers/app_nav_controller"
 import AutoNavigateController from "./controllers/auto_navigate_controller"
 import ChatComposerController from "./controllers/chat_composer_controller"
 import DiceChipController from "./controllers/dice_chip_controller"
@@ -11,6 +12,7 @@ import PartyDrawerController from "./controllers/party_drawer_controller"
 import SceneLogScrollController from "./controllers/scene_log_scroll_controller"
 
 const application = Application.start()
+application.register("app-nav", AppNavController)
 application.register("auto-navigate", AutoNavigateController)
 application.register("chat-composer", ChatComposerController)
 application.register("dice-chip", DiceChipController)
