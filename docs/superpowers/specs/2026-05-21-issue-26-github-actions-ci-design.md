@@ -143,8 +143,8 @@ steps:
 - **`postgres:16`** pins the major. Latest stable for the GH Actions service image; matches current Rails 8 omakase templates. If local dev uses a different major, bump (verify during implementation).
 - **`google-chrome-stable` via apt** is simpler than `browser-actions/setup-chrome` — no extra action dependency, and `ubuntu-latest` has the prereqs.
 - **Bun install + `bun run build`** is required because `spec/system/*` specs render real pages that load `app/assets/builds/application.js` and `application.css`. Those build artifacts are gitignored, so CI must produce them.
-- **Database env vars** rather than a CI-specific `config/database.yml`: Rails reads `DATABASE_URL` / `QUEUE_DATABASE_URL` for the primary and queue connections respectively. During implementation, verify the `test:` block in `config/database.yml` honors these env vars; if it has hard-coded names that don't, add the env-var override in the same PR.
-- **`db:test:prepare`** handles schema load + `maintain_test_schema!` idempotently across both databases.
+- **`DATABASE_URL` env var** rather than a CI-specific `config/database.yml`: Rails merges `DATABASE_URL` over the YAML for the primary connection. The `test:` block in `config/database.yml` is single-DB (no `queue:` connection in test), so only `DATABASE_URL` is required.
+- **`db:test:prepare`** handles schema load + `maintain_test_schema!` idempotently.
 - **Screenshot upload on failure** — Capybara writes failures to `tmp/screenshots`; uploading them on failure makes CI-only system spec failures actually debuggable.
 
 **Explicitly NOT in this job:**
