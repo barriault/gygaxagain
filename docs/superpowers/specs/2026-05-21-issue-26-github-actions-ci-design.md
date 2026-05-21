@@ -24,7 +24,7 @@ red job doesn't hide the others.
 | Job | Command(s) | Est. runtime |
 |---|---|---|
 | `scan_ruby` | `bin/brakeman --no-pager` | ~30s |
-| `scan_deps` | `bin/bundler-audit --update` | ~20s |
+| `scan_deps` | `bin/bundler-audit check --update` | ~20s |
 | `lint` | `bin/rubocop -f github` then `bundle exec erb_lint --lint-all` | ~45s |
 | `test` | `bin/rails db:test:prepare` then `bundle exec rspec` (Postgres + headless Chrome + Bun-built assets) | ~3–6 min |
 
@@ -78,7 +78,7 @@ steps:
 Per-job differing step:
 
 - `scan_ruby` — `bin/brakeman --no-pager`
-- `scan_deps` — `bin/bundler-audit --update` (the `--update` refreshes the advisory DB each run; ~2s, but a stale DB defeats the point)
+- `scan_deps` — `bin/bundler-audit check --update` (the `--update` refreshes the advisory DB before each check; ~2s, but a stale DB defeats the point)
 - `lint` — two steps: `bin/rubocop -f github` (GitHub formatter annotates violations inline in the PR's "Files changed" view), then `bundle exec erb_lint --lint-all` with `if: always()` so erb_lint runs even when rubocop fails
 
 ### `test` job
@@ -121,14 +121,12 @@ steps:
     env:
       RAILS_ENV: test
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/gygaxagain_test
-      QUEUE_DATABASE_URL: postgres://postgres:postgres@localhost:5432/gygaxagain_test_queue
     run: bin/rails db:test:prepare
 
   - name: Run RSpec
     env:
       RAILS_ENV: test
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/gygaxagain_test
-      QUEUE_DATABASE_URL: postgres://postgres:postgres@localhost:5432/gygaxagain_test_queue
     run: bundle exec rspec
 
   - name: Upload Capybara failure screenshots
@@ -168,7 +166,7 @@ CI.run do
   step "Style: Ruby", "bin/rubocop"
   step "Style: ERB", "bundle exec erb_lint --lint-all"
 
-  step "Security: Gem audit", "bin/bundler-audit --update"
+  step "Security: Gem audit", "bin/bundler-audit check --update"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
 
   step "Test: RSpec", "bundle exec rspec"
