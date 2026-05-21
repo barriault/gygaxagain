@@ -82,9 +82,9 @@ RSpec.describe Narrator::DeclarationParser do
       by_pc = result.declarations.to_h { |d| [ d[:pc], d[:text] ] }
       expect(by_pc.keys).to contain_exactly(aragorn, caine, fred, patric)
       expect(by_pc[aragorn]).to include("Ask the captain")
-      expect(by_pc[caine]).to  include("Everyone else waits")
+      expect(by_pc[caine]).to include("Everyone else waits")
       expect(by_pc[aragorn]).not_to include("Everyone else")
-      expect(by_pc[caine]).not_to  include("Ask the captain")
+      expect(by_pc[caine]).not_to include("Ask the captain")
     end
 
     it "'the rest' is exclusive (companions only, not main PC)" do
