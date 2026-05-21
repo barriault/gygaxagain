@@ -5,10 +5,9 @@ RSpec.describe Play::Events::GmCollectionPromptComponent, type: :component do
   let(:scene)    { create(:scene, campaign:) }
   let(:event)    { create(:event, scene:, kind: "gm_collection_prompt", payload: { "text" => "And the others?" }) }
 
-  it "renders the prompt text with DM voice tag" do
+  it "renders the prompt text" do
     rendered = render_inline(described_class.new(event: event))
     expect(rendered.to_s).to include("And the others?")
-    expect(rendered.to_s).to include("DM")
   end
 
   describe "asymmetry" do

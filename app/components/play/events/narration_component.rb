@@ -24,7 +24,7 @@ module Play
         chip_data = Narrator::ChipParser.parse(text)
         # Substitute chips with placeholder tokens, render markdown, then swap tokens back in for HTML buttons
         token_map = {}
-        text_with_tokens = text.dup
+        text_with_tokens = text.dup.encode("UTF-8")
         chip_data.chips.each_with_index do |chip, i|
           token = "{{chip_#{i}}}"
           token_map[token] = chip

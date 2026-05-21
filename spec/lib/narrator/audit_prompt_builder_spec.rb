@@ -4,7 +4,7 @@ RSpec.describe Narrator::AuditPromptBuilder do
   let(:scene) { create(:scene, title: "The Tavern", summary: "A noisy hall.") }
 
   before do
-    create(:event, scene: scene, kind: "player_action", payload: { "text" => "I open the door." }, occurred_at: 2.minutes.ago)
+    create(:event, scene: scene, kind: "pc_declaration", payload: { "text" => "I open the door." }, occurred_at: 2.minutes.ago)
     create(:event, scene: scene, kind: "narration",     payload: { "text" => "The door swings open." }, occurred_at: 1.minute.ago)
   end
 
@@ -25,7 +25,7 @@ RSpec.describe Narrator::AuditPromptBuilder do
       prompt = described_class.call(scene: scene)
       content = prompt.messages.first[:content]
       expect(content).to include("The Tavern")
-      expect(content).to include("[player_action")
+      expect(content).to include("[pc_declaration")
       expect(content).to include("I open the door.")
       expect(content.index("I open the door.")).to be < content.index("The door swings open.")
     end

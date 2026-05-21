@@ -535,7 +535,7 @@ SCENE_SECRETS = {
     detailed in Kodor's NPC entry. The book on the altar contains Myrkul's
     dogma (see Cult of Myrkul faction entry).
   TEXT
-  "Return to Phandalin"           => <<~TEXT,
+  "Return to Phandalin"           => <<~TEXT
     No combat. The captain confirms the source is destroyed and pays 15 gp
     per character. After the party leaves, narrate that Rewalt did not turn
     himself in — see Rewalt's npc_secrets. Award 200 XP per character plus

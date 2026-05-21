@@ -22,6 +22,12 @@ require "rails_helper"
 #   :inline  — NarrationJob runs synchronously inside the controller action, ensuring
 #   the narration text is committed to the DB (and broadcast attempted) before the spec
 #   proceeds. No perform_enqueued_jobs calls needed.
+#
+# Declaration LLM:
+#   DeclarationLlm is stubbed to delegate to the regex-based DeclarationParser.
+#   This avoids non-streaming Anthropic API calls for each player declaration,
+#   while preserving realistic attribution behaviour (INCLUSIVE_GROUP_RE handles
+#   "they hold" for companion check shortcuts, etc.).
 RSpec.describe "Phase 9.1 turn discipline", type: :system, js: true do
   # Use inline adapter so NarrationJob runs synchronously inside the server
   # request thread. Eliminates job-queue timing races.
@@ -70,6 +76,18 @@ RSpec.describe "Phase 9.1 turn discipline", type: :system, js: true do
       end
     end
     let!(:scene) { create(:scene, campaign:, title: "The Dark Passage") }
+
+    before do
+      # Stub DeclarationLlm to use the regex parser, bypassing the non-streaming
+      # Anthropic tool-use API call. DeclarationParser handles "I step through
+      # the arch." → Aragorn declaration via default-target attribution.
+      allow(Narrator::DeclarationLlm).to receive(:call) do |text:, campaign:, focus_pc:, undeclared_pcs:, undeclared_companions:, **|
+        Narrator::DeclarationParser.call(
+          text: text, campaign: campaign, focus_pc: focus_pc,
+          undeclared_pcs: undeclared_pcs, undeclared_companions: undeclared_companions
+        )
+      end
+    end
 
     it "frames on load, then resolves after one declaration" do
       # With :inline adapter, NarrationJob runs synchronously inside ScenesController#play.
@@ -123,6 +141,19 @@ RSpec.describe "Phase 9.1 turn discipline", type: :system, js: true do
     let!(:caine)  { create(:player_character, campaign:, name: "Caine",   role: "companion") }
     let!(:scene)  { create(:scene, campaign:, title: "The Hidden Ford") }
 
+    before do
+      # Stub DeclarationLlm to use the regex parser for declaration attribution.
+      # DeclarationParser handles:
+      #   "I cross the river." → Aragorn declaration (default-target attribution)
+      #   "they hold"          → Caine declaration via INCLUSIVE_GROUP_RE
+      allow(Narrator::DeclarationLlm).to receive(:call) do |text:, campaign:, focus_pc:, undeclared_pcs:, undeclared_companions:, **|
+        Narrator::DeclarationParser.call(
+          text: text, campaign: campaign, focus_pc: focus_pc,
+          undeclared_pcs: undeclared_pcs, undeclared_companions: undeclared_companions
+        )
+      end
+    end
+
     it "frames, collects declaration, prompts companion check, then resolves on group shortcut" do
       stub_anthropic_streaming(text_chunks: [ "The river runs cold. ", "What does Aragorn do?" ])
 
@@ -154,9 +185,9 @@ RSpec.describe "Phase 9.1 turn discipline", type: :system, js: true do
       WebMock.reset!
       stub_anthropic_streaming(text_chunks: [ "The party crosses the ford. ", "What does Aragorn do next?" ])
 
-      # "they hold" matches GROUP_RE → Success for all undeclared companions (Caine) →
-      # advance_turn with companion_prompt_offered? true → enqueue_resolution →
-      # NarrationJob runs inline in the POST's server thread.
+      # "they hold" matches INCLUSIVE_GROUP_RE in the regex DeclarationParser →
+      # Caine declaration → advance_turn with companion_prompt_offered? true →
+      # enqueue_resolution → NarrationJob runs inline in the POST's server thread.
       fill_in "text", with: "they hold"
       click_button "Send"
 

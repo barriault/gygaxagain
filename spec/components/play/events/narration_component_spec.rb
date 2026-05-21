@@ -64,7 +64,7 @@ RSpec.describe Play::Events::NarrationComponent, type: :component do
     it "renders [[…]] as a clickable button" do
       event = create(:event, kind: "narration", payload: { "text" => "Roll [[1d20+3 — Aragorn Strength]] now.", "status" => "complete" })
       rendered = render_inline(described_class.new(event: event))
-      expect(rendered.to_s).to include('class="dice-chip"')
+      expect(rendered.to_s).to include('class="dice-chip ')
       expect(rendered.to_s).to include("1d20+3")
     end
   end
