@@ -33,7 +33,8 @@
     <button type="button"
             class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-slate-700 text-amber-400 hover:bg-slate-800"
             data-action="party-drawer#toggle"
-            aria-label="Party roster">
+            aria-label="Party roster"
+            aria-expanded="false">
       <%= render "play/icons/users" %>
     </button>
 
@@ -43,7 +44,8 @@
               class="inline-flex items-center justify-center w-9 h-9 rounded border border-slate-700 text-slate-300 hover:bg-slate-800"
               data-action="overflow-menu#toggle"
               data-overflow-menu-target="button"
-              aria-label="Scene actions">
+              aria-label="Scene actions"
+              aria-expanded="false">
         <%= render "play/icons/overflow" %>
       </button>
       <div class="absolute right-0 top-full mt-1 w-44 bg-slate-800 border border-slate-700 rounded shadow-lg hidden data-[open=true]:block"

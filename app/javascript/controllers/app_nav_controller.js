@@ -40,6 +40,9 @@ export default class extends Controller {
 
   setOpen(value) {
     if (!this.hasPanelTarget) return
-    this.panelTarget.dataset.open = value ? "true" : "false"
+    const v = value ? "true" : "false"
+    this.panelTarget.dataset.open = v
+    const toggle = this.element.querySelector('[data-action~="app-nav#toggle"]')
+    if (toggle) toggle.setAttribute("aria-expanded", v)
   }
 }

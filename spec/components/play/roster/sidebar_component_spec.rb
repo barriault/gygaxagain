@@ -46,6 +46,12 @@ RSpec.describe Play::Roster::SidebarComponent, type: :component do
       expect(backdrop["class"]).to include("md:hidden", "fixed", "inset-0", "z-20", "data-[open=true]:block")
       expect(backdrop["data-action"]).to include("click->party-drawer#close")
     end
+
+    it "marks the backdrop as decorative for assistive tech" do
+      rendered = render_inline(described_class.new(scene: scene))
+      backdrop = rendered.css("[data-party-drawer-target='backdrop']").first
+      expect(backdrop["aria-hidden"]).to eq("true")
+    end
   end
 
   describe "asymmetry" do

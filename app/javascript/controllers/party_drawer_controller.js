@@ -52,5 +52,7 @@ export default class extends Controller {
     const v = value ? "true" : "false"
     if (this.hasPanelTarget) this.panelTarget.dataset.open = v
     if (this.hasBackdropTarget) this.backdropTarget.dataset.open = v
+    const toggle = this.element.querySelector('[data-action~="party-drawer#toggle"]')
+    if (toggle) toggle.setAttribute("aria-expanded", v)
   }
 }

@@ -118,6 +118,18 @@ RSpec.describe Play::Scenes::PlayComponent, type: :component do
       expect(dock).not_to be_nil
       expect(dock["class"]).to include("pb-[env(safe-area-inset-bottom)]")
     end
+
+    it "initial aria-expanded='false' on party drawer toggle" do
+      rendered = render_inline(described_class.new(scene: scene))
+      btn = rendered.css("button[aria-label='Party roster']").first
+      expect(btn["aria-expanded"]).to eq("false")
+    end
+
+    it "initial aria-expanded='false' on overflow menu toggle" do
+      rendered = render_inline(described_class.new(scene: scene))
+      btn = rendered.css("button[aria-label='Scene actions']").first
+      expect(btn["aria-expanded"]).to eq("false")
+    end
   end
 
   describe "asymmetry" do

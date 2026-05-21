@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Connects to data-controller="overflow-menu"
 //
 // Targets:
-//   - button : the trigger (used to scope outside-click detection)
+//   - button : the trigger button; receives aria-expanded sync
 //   - panel  : the dropdown panel; carries data-open="true|false"
 //
 // Behaviors:
@@ -56,6 +56,8 @@ export default class extends Controller {
 
   setOpen(value) {
     if (!this.hasPanelTarget) return
-    this.panelTarget.dataset.open = value ? "true" : "false"
+    const v = value ? "true" : "false"
+    this.panelTarget.dataset.open = v
+    if (this.hasButtonTarget) this.buttonTarget.setAttribute("aria-expanded", v)
   }
 }
