@@ -57,4 +57,45 @@ RSpec.describe "Mobile play layout", type: :system, js: true do
       end
     end
   end
+
+  describe "overflow menu at 375x667" do
+    it "is closed by default" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        expect(page).to have_selector("[data-overflow-menu-target='panel'][data-open='false']", visible: :all)
+      end
+    end
+
+    it "opens on click and closes on Escape" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        find("button[aria-label='Scene actions']").click
+        expect(page).to have_selector("[data-overflow-menu-target='panel'][data-open='true']", wait: 2)
+
+        find("body").send_keys(:escape)
+        expect(page).to have_selector("[data-overflow-menu-target='panel'][data-open='false']", visible: :all, wait: 2)
+      end
+    end
+
+    it "closes when clicking outside the menu" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        find("button[aria-label='Scene actions']").click
+        expect(page).to have_selector("[data-overflow-menu-target='panel'][data-open='true']")
+
+        find("main.play-stream").click
+        expect(page).to have_selector("[data-overflow-menu-target='panel'][data-open='false']", visible: :all, wait: 2)
+      end
+    end
+
+    it "shows the Reset scene menu item" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        find("button[aria-label='Scene actions']").click
+        within("[data-overflow-menu-target='panel']") do
+          expect(page).to have_button("Reset scene")
+        end
+      end
+    end
+  end
 end
