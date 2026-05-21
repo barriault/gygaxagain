@@ -1,0 +1,60 @@
+require "rails_helper"
+
+RSpec.describe "Mobile play layout", type: :system, js: true do
+  let(:user) { create(:user) }
+  let!(:campaign) { create(:campaign, user: user, name: "Test Run") }
+  let!(:scene) { create(:scene, campaign: campaign, title: "The Tavern", summary: "A noisy hall.") }
+  let!(:main_pc) do
+    create(:player_character, campaign: campaign, name: "Aldric", role: "pc").tap do |pc|
+      campaign.update!(main_character: pc)
+    end
+  end
+  let!(:companion) { create(:player_character, campaign: campaign, name: "Goro", role: "companion") }
+
+  before do
+    # Pre-seed a completed framing narration so ScenesController#play doesn't
+    # fire NarrationJob (which would try to talk to Anthropic during the spec).
+    create(:event, scene: scene, kind: "narration", turn_number: 0,
+           payload: { "text" => "The bartender polishes a mug. What do you do?",
+                      "status" => "complete", "trigger" => "framing" })
+    Capybara.app_host = "http://lvh.me"
+    sign_in user
+  end
+
+  after do
+    Capybara.app_host = "http://gygaxagain.com"
+  end
+
+  describe "party drawer at 375x667" do
+    it "is closed by default" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        expect(page).to have_selector("aside.roster[data-open='false']", visible: :all)
+        expect(page).to have_selector("[data-party-drawer-target='backdrop'][data-open='false']", visible: :all)
+      end
+    end
+
+    it "opens when 👥 is tapped and closes on Escape" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        find("button[aria-label='Party roster']").click
+        expect(page).to have_selector("aside.roster[data-open='true']", wait: 2)
+        expect(page).to have_selector("[data-party-drawer-target='backdrop'][data-open='true']")
+
+        find("body").send_keys(:escape)
+        expect(page).to have_selector("aside.roster[data-open='false']", wait: 2)
+      end
+    end
+
+    it "closes when the backdrop is clicked" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        find("button[aria-label='Party roster']").click
+        expect(page).to have_selector("aside.roster[data-open='true']", wait: 2)
+
+        find("[data-party-drawer-target='backdrop']").click
+        expect(page).to have_selector("aside.roster[data-open='false']", wait: 2)
+      end
+    end
+  end
+end
