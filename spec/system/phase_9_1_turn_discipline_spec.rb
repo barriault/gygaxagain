@@ -110,8 +110,18 @@ RSpec.describe "Phase 9.1 turn discipline", type: :system, js: true do
 
       # Player declares for Aragorn. No companion → advance_turn immediately enqueues
       # (and with :inline, runs) NarrationJob for resolution.
+      #
+      # Capture the highest existing narration id BEFORE the click so the helper
+      # waits for the *new* resolution event. Without after_id, the helper could
+      # return immediately on the previous (already-complete) framing narration
+      # if the server hasn't yet created the resolution event when we query.
+      narration_baseline_id = scene.events.where(kind: "narration").maximum(:id)
       fill_in "text", with: "I step through the arch."
       click_button "Send"
+
+      # Synchronize on the DB row: don't reload until NarrationJob has finalized.
+      # Without this, `visit` can race the POST and cancel the in-flight inline job.
+      wait_for_latest_narration_complete!(scene: scene, after_id: narration_baseline_id)
 
       # Resolution narration was created and the job ran synchronously. The broadcast_replace
       # fires but the resolution element was not in the initial DOM, so the browser doesn't
@@ -188,20 +198,20 @@ RSpec.describe "Phase 9.1 turn discipline", type: :system, js: true do
       # "they hold" matches INCLUSIVE_GROUP_RE in the regex DeclarationParser →
       # Caine declaration → advance_turn with companion_prompt_offered? true →
       # enqueue_resolution → NarrationJob runs inline in the POST's server thread.
+      #
+      # Capture the highest existing narration id BEFORE the click — see the
+      # solo-PC scenario comment for the after_id rationale.
+      narration_baseline_id = scene.events.where(kind: "narration").maximum(:id)
       fill_in "text", with: "they hold"
       click_button "Send"
 
-      # Reload to see the resolution narration. The NarrationJob may still be running
-      # inline in the POST thread when we arrive, so the narration might initially show
-      # as streaming (status: "streaming"). We wait for the broadcast to finalize it,
-      # or if that fails (broadcast is to the old Action Cable connection), we reload again.
-      visit play_campaign_scene_path(campaign, scene)
+      # Synchronize on the DB row before reloading. The helper waits for the
+      # inline NarrationJob's finalize_success to commit, which removes the
+      # second-reload-if-streaming hack that previously masked this race.
+      wait_for_latest_narration_complete!(scene: scene, after_id: narration_baseline_id)
 
-      # If the inline NarrationJob hasn't committed yet (race condition with page reload),
-      # the narration shows as streaming. Wait, then reload once more.
-      if page.has_css?("[data-narration-status='streaming']", wait: 3)
-        visit play_campaign_scene_path(campaign, scene)
-      end
+      # Reload to render the resolution narration from the DB.
+      visit play_campaign_scene_path(campaign, scene)
 
       # Resolution narration now appears.
       expect(page).to have_text("The party crosses the ford.", wait: 5)
