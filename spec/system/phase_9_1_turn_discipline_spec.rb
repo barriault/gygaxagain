@@ -113,6 +113,10 @@ RSpec.describe "Phase 9.1 turn discipline", type: :system, js: true do
       fill_in "text", with: "I step through the arch."
       click_button "Send"
 
+      # Synchronize on the DB row: don't reload until NarrationJob has finalized.
+      # Without this, `visit` can race the POST and cancel the in-flight inline job.
+      wait_for_latest_narration_complete!(scene: scene)
+
       # Resolution narration was created and the job ran synchronously. The broadcast_replace
       # fires but the resolution element was not in the initial DOM, so the browser doesn't
       # update in real-time. Reload to render all events from the DB.
