@@ -56,14 +56,23 @@ module Narrator
     def all_party = @all_party ||= @campaign.player_characters.to_a
 
     def split_sentences(str)
-      parts = str.split(/(?<=[.!?])\s+/).map(&:strip).reject(&:empty?)
+      # Split on sentence-ending punctuation (optionally followed by a closing quote)
+      # then whitespace. The optional quote is consumed but not captured, which is
+      # fine for attribution purposes.
+      parts = str.split(/(?<=[.!?])["']?\s+/).map(&:strip).reject(&:empty?)
       parts.empty? ? [ str ] : parts
     end
 
     # Returns an Array of { pc:, text: } declarations (possibly empty) for one sentence.
     def attribute_sentence(sentence)
       named = all_party.select { |pc| sentence =~ /\b#{Regexp.escape(pc.name)}\b/i }
-      return named.map { |pc| { pc:, text: sentence } } if named.any?
+      undeclared_ids = (@undeclared_pcs + @undeclared_companions).map(&:id).to_set
+
+      # Named-PC attribution only applies when the named PC is still undeclared. If all
+      # named PCs have already declared (not in undeclared lists), they're being referenced
+      # as objects/targets (e.g. "They follow Aragorn") — fall through to group-word checks.
+      undeclared_named = named.select { |pc| undeclared_ids.include?(pc.id) }
+      return undeclared_named.map { |pc| { pc:, text: sentence } } if undeclared_named.any?
 
       # Exclusive group ("everyone else", "the rest", etc.) → companions only.
       if sentence =~ EXCLUSIVE_GROUP_RE && @undeclared_companions.any?
@@ -87,7 +96,8 @@ module Narrator
       common = %w[I The And A But Or So Then With At In On To For Of From By As Is It If
                   Ask Tell Look Say Walk Go Come Run Stop Take Give Find See Hear
                   What When Where Why How Who Which Yes No Maybe Please Try
-                  This That These Those Here There Now Then Today Tonight Tomorrow]
+                  This That These Those Here There Now Then Today Tonight Tomorrow
+                  Everyone They We Us Both All]
       stripped = text.gsub(/"[^"]*"/, "").gsub(/'[^']*'/, "")
       caps = stripped.scan(/\b[A-Z][a-z]+\b/)
       caps.reject { |w| all_party.any? { _1.name.casecmp(w).zero? } || common.include?(w) }

@@ -44,7 +44,6 @@ RSpec.describe SceneAudit do
       expect(audit).not_to be_valid
       expect(audit.errors[:verdict]).to be_present
     end
-
   end
 
   describe "per-visit scoping" do

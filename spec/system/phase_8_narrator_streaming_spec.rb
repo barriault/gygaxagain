@@ -6,6 +6,11 @@ RSpec.describe "Phase 8 narrator streaming", type: :system, js: true do
   let(:user) { create(:user) }
   let!(:campaign) { create(:campaign, user: user, name: "Test Run", description: "A short test campaign.") }
   let!(:scene) { create(:scene, campaign: campaign, title: "The Tavern", summary: "A noisy hall.") }
+  let!(:main_pc) do
+    create(:player_character, campaign: campaign, name: "Aldric", role: "pc").tap do |pc|
+      campaign.update!(main_character: pc)
+    end
+  end
 
   before do
     # Switch ActionCable from the test adapter (queues in memory, never pushes
@@ -19,6 +24,22 @@ RSpec.describe "Phase 8 narrator streaming", type: :system, js: true do
 
     allow(Rails.application.credentials).to receive(:dig).with(:anthropic, :api_key).and_return("sk-test")
     Llm::Providers::Anthropic.reset_client!
+
+    # Pre-create a completed framing narration so the composer is enabled
+    # (phase becomes :idle when last narration text ends with "?").
+    # Without this, ScenesController#play fires NarrationJob asynchronously
+    # and the page renders with a streaming narration, keeping the composer
+    # disabled until the job completes.
+    create(:event, scene: scene, kind: "narration", turn_number: 0,
+           payload: { "text" => "The bartender polishes a mug. What do you do?",
+                      "status" => "complete", "trigger" => "framing" })
+
+    # Stub Narrator::DeclarationLlm so the PC-declaration POST doesn't need a
+    # real Anthropic tool-use call. Attributes the text to the main PC verbatim.
+    allow(Narrator::DeclarationLlm).to receive(:call) do |text:, **|
+      Narrator::DeclarationParser::Success.new(declarations: [ { pc: main_pc, text: text } ])
+    end
+
     stub_anthropic_streaming(text_chunks: [ "The bartender ", "looks up. ", "He waves you over." ],
                              input_tokens: 50, output_tokens: 12)
     Capybara.app_host = "http://lvh.me"
@@ -40,11 +61,16 @@ RSpec.describe "Phase 8 narrator streaming", type: :system, js: true do
     # The element is intentionally hidden (no visible content), so visible: false is required.
     expect(page).to have_css("turbo-cable-stream-source[connected]", visible: false, wait: 5)
 
-    fill_in "narration[text]", with: "I greet the bartender."
-    click_button "Narrate"
+    # The composer is now the pc_declarations form (text area + "Send" button).
+    # The field name changed from "narration[text]" to "text" in Phase 9.
+    fill_in "text", with: "I greet the bartender."
+    click_button "Send"
 
+    # The pc_declaration event appears in the log.
     expect(page).to have_text("I greet the bartender.")
 
+    # NarrationJob is now enqueued. Run it so the streamed narration arrives
+    # via ActionCable and updates the DOM.
     perform_enqueued_jobs
 
     expect(page).to have_text("The bartender looks up. He waves you over.", wait: 10)

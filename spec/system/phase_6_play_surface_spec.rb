@@ -25,8 +25,7 @@ RSpec.describe "Phase 6 play surface (end-to-end)", type: :system do
     click_button "Log in"
 
     # With last_played_campaign_id set, the user lands on the play subdomain's
-    # scene play page for the campaign — which shows the placeholder because no
-    # scenes exist yet.
+    # campaign play page — which shows the placeholder because no scenes exist yet.
     expect(current_url).to include("gygaxagain.com/campaigns/#{campaign.id}/play")
     expect(page).to have_text(/no scenes yet/i)
 
@@ -51,19 +50,28 @@ RSpec.describe "Phase 6 play surface (end-to-end)", type: :system do
     expect(page).to have_text("Tavern at Dusk")
     expect(page).to have_text("Rainy, quiet.")
 
-    # Switch to the play subdomain. The scene picker should now show the scene.
+    # Set the new scene as the campaign's start scene so that the play
+    # surface's auto-resume redirect lands on it (commit bb7d9a7 removed
+    # the "Choose a scene" picker; CampaignsController#play now redirects
+    # directly to the start scene or renders a placeholder when none is set).
+    tavern = Scene.find_by!(title: "Tavern at Dusk")
+    campaign.update!(start_scene_id: tavern.id)
+
+    # Switch to the play subdomain. CampaignsController#play detects the
+    # start_scene and redirects directly to the scene's play page.
     Capybara.app_host = "http://gygaxagain.com"
     visit "/campaigns/#{campaign.id}/play"
 
-    expect(page).to have_text("Choose a scene")
-    expect(page).to have_link("Tavern at Dusk")
-
-    # Click into the scene.
-    click_link "Tavern at Dusk"
-
-    # On the scene play page; sees the empty-log state.
-    expect(current_url).to match(%r{gygaxagain\.com/campaigns/#{campaign.id}/scenes/\d+/play})
+    # Redirected straight to the scene play page — no picker shown.
+    expect(current_url).to match(%r{gygaxagain\.com/campaigns/#{campaign.id}/scenes/#{tavern.id}/play})
     expect(page).to have_text("Tavern at Dusk")
-    expect(page).to have_text(/the scene is set/i)
+
+    # ScenesController#play calls fire_framing_if_needed, which creates a
+    # streaming narration event (text: "", status: "streaming") and enqueues
+    # NarrationJob. Because the test adapter doesn't run jobs, the narration
+    # stays in streaming state but IS present in the log — the empty-state
+    # placeholder is therefore NOT shown. Verify the scene summary is visible
+    # (confirms we're on the correct scene play page).
+    expect(page).to have_text("Rainy, quiet.")
   end
 end

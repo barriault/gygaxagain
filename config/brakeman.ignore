@@ -1,0 +1,8 @@
+{
+  "ignored_warnings": [
+    {
+      "fingerprint": "9c9df533750c1ddce2a2f140d9529f8c5c7320f01c82b3738909f44a282a8e56",
+      "note": "Admin-only controller; :role is an enum validated to %w[pc companion], permitting it here is intentional."
+    }
+  ]
+}
