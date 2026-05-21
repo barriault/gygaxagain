@@ -74,8 +74,10 @@ RSpec.describe "Phase 8 narrator streaming", type: :system, js: true do
     # live delivery here — async-adapter broadcast ordering across a live
     # Selenium WebSocket can re-stamp the DOM as streaming after the complete
     # broadcast arrives, which races the test thread. The streaming/broadcast
-    # UX is covered at a lower layer by spec/lib/llm/call_spec.rb and
-    # spec/lib/llm/providers/anthropic_streaming_spec.rb.
+    # UX is covered at a lower layer by spec/jobs/narration_job_spec.rb
+    # (broadcast behavior on flush/finalize) and
+    # spec/lib/llm/providers/anthropic_streaming_spec.rb (streaming chunk
+    # ordering from the Anthropic adapter).
     perform_enqueued_jobs
     wait_for_latest_narration_complete!(scene: scene)
     visit play_campaign_scene_path(campaign, scene)
