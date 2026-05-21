@@ -81,7 +81,7 @@ Three specs:
 2. **`leaves non-trimmable messages alone`** — insert a mix of expired and fresh rows, run the job, assert only the expired ones are gone.
 3. **`returns cleanly when nothing is trimmable`** — empty `trimmable` scope, run the job, assert no error.
 
-These specs run against the `cable` database in test. The cable connection is already configured for the multi-db setup landed in [#18](https://github.com/barriault/gygaxagain/issues/18).
+In test, `config/cable.yml` uses `adapter: test` with no `connects_to:`, so `SolidCable.connects_to` returns `{}`, the `connects_to(...)` guard in `SolidCable::Record` is skipped, and `SolidCable::Message` falls back to the primary ActiveRecord connection. The spec creates the `solid_cable_messages` table on the primary test DB via `before(:all)` (idempotent with `if_not_exists: true`) and drops it via `after(:all)`. The multi-db setup landed in [#18](https://github.com/barriault/gygaxagain/issues/18) is for production only.
 
 ### `spec/config/cable_config_spec.rb`
 
