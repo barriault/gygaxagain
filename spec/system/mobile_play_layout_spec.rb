@@ -42,7 +42,7 @@ RSpec.describe "Mobile play layout", type: :system, js: true do
         expect(page).to have_selector("[data-party-drawer-target='backdrop'][data-open='true']")
 
         find("body").send_keys(:escape)
-        expect(page).to have_selector("aside.roster[data-open='false']", wait: 2)
+        expect(page).to have_selector("aside.roster[data-open='false']", visible: :all, wait: 2)
       end
     end
 
@@ -53,7 +53,7 @@ RSpec.describe "Mobile play layout", type: :system, js: true do
         expect(page).to have_selector("aside.roster[data-open='true']", wait: 2)
 
         find("[data-party-drawer-target='backdrop']").click
-        expect(page).to have_selector("aside.roster[data-open='false']", wait: 2)
+        expect(page).to have_selector("aside.roster[data-open='false']", visible: :all, wait: 2)
       end
     end
   end
