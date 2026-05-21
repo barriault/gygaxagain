@@ -8,7 +8,7 @@ module Play
       begin
         result = ::Dice::Roll.call(expression)
       rescue ::Dice::ParseError => e
-        return respond_with_error(expression: expression, message: e.message)
+        return respond_with_error(message: e.message)
       end
 
       # Capture phase + turn_number BEFORE creating the dice_roll event so
@@ -61,23 +61,13 @@ module Play
           helpers.dom_id(@scene, :log),
           Play::Events::Component.for(event).new(event: event)
         ),
-        turbo_stream.remove(helpers.dom_id(@scene, :log_empty)),
-        turbo_stream.replace(
-          helpers.dom_id(@scene, :dice_form),
-          Play::Dice::FormComponent.new(scene: @scene)
-        )
+        turbo_stream.remove(helpers.dom_id(@scene, :log_empty))
       ]
     end
 
-    def respond_with_error(expression:, message:)
+    def respond_with_error(message:)
       respond_to do |f|
-        f.turbo_stream do
-          render turbo_stream: turbo_stream.replace(
-                   helpers.dom_id(@scene, :dice_form),
-                   Play::Dice::FormComponent.new(scene: @scene, expression: expression, error: message)
-                 ),
-                 status: :unprocessable_content
-        end
+        f.turbo_stream { head :unprocessable_content }
         f.html do
           redirect_to play_campaign_scene_path(@scene.campaign, @scene),
                       alert: message

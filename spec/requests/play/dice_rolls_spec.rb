@@ -62,7 +62,7 @@ RSpec.describe "Play::DiceRolls", type: :request do
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include('turbo-stream action="append"')
         expect(response.body).to include('turbo-stream action="remove"')
-        expect(response.body).to include('turbo-stream action="replace"')
+        expect(response.body).not_to include('turbo-stream action="replace"')
       end
 
       it "returns 422 and does not create on unparseable expression" do
@@ -73,7 +73,7 @@ RSpec.describe "Play::DiceRolls", type: :request do
         }.not_to change { scene.events.count }
 
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("unparseable")
+        expect(response.body).to be_blank
       end
 
       it "returns 422 on empty expression" do
