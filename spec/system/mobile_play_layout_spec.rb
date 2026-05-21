@@ -130,4 +130,14 @@ RSpec.describe "Mobile play layout", type: :system, js: true do
       end
     end
   end
+
+  describe "stream width at 375x667" do
+    it "leaves the narration column at least 340px wide" do
+      with_mobile_viewport do
+        visit play_campaign_scene_path(campaign, scene)
+        width = page.evaluate_script("document.querySelector('main.play-stream').clientWidth")
+        expect(width).to be >= 340
+      end
+    end
+  end
 end
