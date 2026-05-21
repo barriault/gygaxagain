@@ -195,17 +195,13 @@ RSpec.describe "Phase 9.1 turn discipline", type: :system, js: true do
       fill_in "text", with: "they hold"
       click_button "Send"
 
-      # Reload to see the resolution narration. The NarrationJob may still be running
-      # inline in the POST thread when we arrive, so the narration might initially show
-      # as streaming (status: "streaming"). We wait for the broadcast to finalize it,
-      # or if that fails (broadcast is to the old Action Cable connection), we reload again.
-      visit play_campaign_scene_path(campaign, scene)
+      # Synchronize on the DB row before reloading. The helper waits for the
+      # inline NarrationJob's finalize_success to commit, which removes the
+      # second-reload-if-streaming hack that previously masked this race.
+      wait_for_latest_narration_complete!(scene: scene)
 
-      # If the inline NarrationJob hasn't committed yet (race condition with page reload),
-      # the narration shows as streaming. Wait, then reload once more.
-      if page.has_css?("[data-narration-status='streaming']", wait: 3)
-        visit play_campaign_scene_path(campaign, scene)
-      end
+      # Reload to render the resolution narration from the DB.
+      visit play_campaign_scene_path(campaign, scene)
 
       # Resolution narration now appears.
       expect(page).to have_text("The party crosses the ford.", wait: 5)
