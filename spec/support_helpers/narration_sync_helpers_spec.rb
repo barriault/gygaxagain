@@ -83,5 +83,46 @@ RSpec.describe NarrationSyncHelpers do
       expect(result.payload["status"]).to eq("complete")
       expect(sleep_calls).to be >= 3
     end
+
+    context "with after_id:" do
+      it "ignores terminal events with id <= after_id" do
+        old = create(:event, scene: scene, kind: "narration",
+                     payload: { "text" => "old", "status" => "complete" })
+
+        expect {
+          wait_for_latest_narration_complete!(scene: scene, timeout: 0.2, after_id: old.id)
+        }.to raise_error(/last status=#{Regexp.escape("\"complete\"")}.*after_id=#{old.id}/)
+      end
+
+      it "returns when a new terminal event with id > after_id appears" do
+        baseline_id = scene.events.where(kind: "narration").maximum(:id) || 0
+        new_event = create(:event, scene: scene, kind: "narration",
+                           payload: { "text" => "new", "status" => "complete" })
+
+        result = wait_for_latest_narration_complete!(scene: scene, timeout: 1, after_id: baseline_id)
+
+        expect(result).to eq(new_event)
+      end
+
+      it "polls until a new event appears and reaches terminal" do
+        baseline_id = scene.events.where(kind: "narration").maximum(:id) || 0
+
+        sleep_calls = 0
+        allow(self).to receive(:sleep) do |_duration|
+          sleep_calls += 1
+          # On the third poll, simulate the server creating + finalizing a new event.
+          if sleep_calls == 3
+            create(:event, scene: scene, kind: "narration",
+                   payload: { "text" => "fresh", "status" => "complete" })
+          end
+        end
+
+        result = wait_for_latest_narration_complete!(scene: scene, timeout: 5, after_id: baseline_id)
+
+        expect(result.id).to be > baseline_id
+        expect(result.payload["status"]).to eq("complete")
+        expect(sleep_calls).to be >= 3
+      end
+    end
   end
 end
