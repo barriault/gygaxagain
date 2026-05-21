@@ -168,7 +168,7 @@ CI.run do
   step "Style: Ruby", "bin/rubocop"
   step "Style: ERB", "bundle exec erb_lint --lint-all"
 
-  step "Security: Gem audit", "bin/bundler-audit"
+  step "Security: Gem audit", "bin/bundler-audit --update"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
 
   step "Test: RSpec", "bundle exec rspec"
