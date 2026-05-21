@@ -7,6 +7,7 @@
 <%= helpers.turbo_stream_from [scene, scene.campaign.user] %>
 
 <div class="min-h-screen bg-slate-900 text-slate-100 flex flex-col"
+     data-controller="party-drawer"
      data-scene-id="<%= scene.id %>"
      data-campaign-id="<%= scene.campaign_id %>">
   <%# Hidden sink that Play::SceneTransitionService appends an auto-navigate
@@ -14,20 +15,51 @@
       The appended child mounts its Stimulus controller on insertion and
       calls Turbo.visit on the target scene URL. %>
   <div id="<%= helpers.dom_id(scene, :auto_navigate_sink) %>" hidden></div>
-  <header class="play-header sticky top-12 z-20 px-6 py-4 border-b border-slate-800 flex items-center gap-4 bg-slate-900/95 backdrop-blur">
+
+  <header class="play-header sticky top-12 z-20 px-4 md:px-6 py-4 border-b border-slate-800 flex items-center gap-3 bg-slate-900/95 backdrop-blur">
     <div class="flex-1 min-w-0">
       <p class="text-xs uppercase tracking-widest text-slate-500 truncate"><%= campaign.name %></p>
       <h1 class="mt-1 text-2xl font-bold tracking-tight truncate"><%= scene.title %></h1>
     </div>
+
+    <%# Desktop: inline Reset %>
     <%= button_to "Reset scene",
                   helpers.campaign_scene_reset_path(scene.campaign, scene),
                   method: :post,
-                  form: { data: { turbo: false, turbo_confirm: "Clear events from this visit? Earlier visits to this scene are preserved." } },
+                  form: { class: "hidden md:inline-flex", data: { turbo: false, turbo_confirm: "Clear events from this visit? Earlier visits to this scene are preserved." } },
                   class: "rounded border border-rose-800 px-3 py-1 text-sm text-rose-300 hover:bg-rose-900/40 hover:border-rose-600" %>
+
+    <%# Mobile: party drawer toggle %>
+    <button type="button"
+            class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-slate-700 text-amber-400 hover:bg-slate-800"
+            data-action="party-drawer#toggle"
+            aria-label="Party roster">
+      <%= render "play/icons/users" %>
+    </button>
+
+    <%# Mobile: scene actions overflow menu %>
+    <div class="md:hidden relative" data-controller="overflow-menu">
+      <button type="button"
+              class="inline-flex items-center justify-center w-9 h-9 rounded border border-slate-700 text-slate-300 hover:bg-slate-800"
+              data-action="overflow-menu#toggle"
+              data-overflow-menu-target="button"
+              aria-label="Scene actions">
+        <%= render "play/icons/overflow" %>
+      </button>
+      <div class="absolute right-0 top-full mt-1 w-44 bg-slate-800 border border-slate-700 rounded shadow-lg hidden data-[open=true]:block"
+           data-overflow-menu-target="panel"
+           data-open="false">
+        <%= button_to "Reset scene",
+                      helpers.campaign_scene_reset_path(scene.campaign, scene),
+                      method: :post,
+                      form: { class: "block", data: { turbo: false, turbo_confirm: "Clear events from this visit? Earlier visits to this scene are preserved." } },
+                      class: "block w-full text-left px-3 py-2 text-sm text-rose-300 hover:bg-rose-900/40" %>
+      </div>
+    </div>
   </header>
 
-  <div class="play-grid flex flex-1 relative">
-    <main class="play-stream flex-1 min-w-0 px-6 py-6 pb-40 space-y-4">
+  <div class="play-grid flex flex-col md:flex-row flex-1 relative">
+    <main class="play-stream flex-1 min-w-0 px-4 md:px-6 py-6 pb-40 space-y-4">
       <% if scene.summary.present? %>
         <p class="mb-6 text-slate-400 italic"><%= scene.summary %></p>
       <% end %>
@@ -37,7 +69,7 @@
     <%= render Play::Roster::SidebarComponent.new(scene: scene) %>
   </div>
 
-  <div class="sticky bottom-0 z-20 bg-slate-900/95 backdrop-blur">
+  <div class="sticky bottom-0 z-20 bg-slate-900/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
     <%= render Play::StateIndicatorComponent.new(scene: scene) %>
     <%= render Play::ComposerComponent.new(scene: scene) %>
   </div>
