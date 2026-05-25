@@ -25,10 +25,12 @@
 
   <body class="bg-slate-900 text-slate-100">
     <% if user_signed_in? %>
-      <nav class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+      <nav class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800" data-controller="app-nav">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <%= link_to "Gygaxagain", campaigns_path, class: "font-semibold text-slate-100 hover:text-white" %>
-          <div class="flex items-center gap-6">
+
+          <%# Desktop: inline links %>
+          <div class="hidden md:flex items-center gap-6">
             <%= link_to "Admin",
                         admin_campaigns_url(subdomain: "admin"),
                         class: "text-xs uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
@@ -36,6 +38,30 @@
                           destroy_user_session_url(subdomain: ""),
                           method: :delete,
                           class: "text-xs uppercase tracking-widest text-slate-400 hover:text-slate-200" %>
+          </div>
+
+          <%# Mobile: ☰ toggle %>
+          <button type="button"
+                  class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-slate-700 text-slate-300 hover:bg-slate-800"
+                  data-action="app-nav#toggle"
+                  aria-label="Menu"
+                  aria-expanded="false">
+            <%= render "play/icons/menu" %>
+          </button>
+        </div>
+
+        <%# Mobile: collapsed panel %>
+        <div class="md:hidden border-t border-slate-800 bg-slate-900/95 hidden data-[open=true]:block"
+             data-app-nav-target="panel"
+             data-open="false">
+          <div class="max-w-5xl mx-auto px-4 py-2 flex flex-col gap-1">
+            <%= link_to "Admin",
+                        admin_campaigns_url(subdomain: "admin"),
+                        class: "block px-2 py-2 text-xs uppercase tracking-widest text-slate-300 hover:text-slate-100" %>
+            <%= button_to "Sign out",
+                          destroy_user_session_url(subdomain: ""),
+                          method: :delete,
+                          class: "block w-full text-left px-2 py-2 text-xs uppercase tracking-widest text-slate-400 hover:text-slate-200" %>
           </div>
         </div>
       </nav>

@@ -1,4 +1,17 @@
-<aside class="roster flex-none w-64 border-l border-slate-800 bg-slate-900/40 px-4 py-4 sticky top-32 self-start max-h-[calc(100vh-14rem)] overflow-y-auto">
+<div class="md:hidden fixed inset-0 bg-black/60 z-20 hidden data-[open=true]:block"
+     data-party-drawer-target="backdrop"
+     data-action="click->party-drawer#close"
+     data-open="false"
+     aria-hidden="true"></div>
+
+<aside class="roster
+              fixed inset-y-0 right-0 w-[85%] max-w-sm z-30 bg-slate-900 border-l border-slate-800 px-4 py-4 overflow-y-auto
+              transform transition-transform duration-200 translate-x-full data-[open=true]:translate-x-0
+              md:sticky md:top-32 md:inset-y-auto md:right-auto md:w-64 md:max-w-none md:max-h-[calc(100vh-14rem)]
+              md:bg-slate-900/40 md:flex-none md:self-start md:z-auto md:translate-x-0 md:transition-none"
+       data-party-drawer-target="panel"
+       data-open="false"
+       tabindex="-1">
   <h2 class="text-xs uppercase tracking-widest text-slate-500 mb-3">Party</h2>
 
   <% if pcs.any? %>
