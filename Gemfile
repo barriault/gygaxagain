@@ -10,7 +10,7 @@ gem "bootsnap", require: false
 gem "commonmarker", "~> 2.4"
 gem "cssbundling-rails"
 gem "devise"
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 gem "jbuilder"
 gem "jsbundling-rails"
 gem "kamal", require: false
